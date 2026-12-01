@@ -1,6 +1,4 @@
-
 from pathlib import Path
-
 from flask import Flask, render_template, request
 import pandas as pd
 import numpy as np
@@ -800,7 +798,12 @@ def inicio():
         **relatorio,
     )
 
+# ======================================================
+# implementando os clustering como parte 1 do projeto 2
+# ======================================================
+from clustering.web import bp_clustering
 
+app.register_blueprint(bp_clustering)
 
 # ==========================================
 # 12. EXECUÇÃO DA APLICAÇÃO

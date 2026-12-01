@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Insights | Projeto 2 — K-Means</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#182a41;background:#f4f7fb}*{box-sizing:border-box}
+body{margin:0}.topo{background:#102743;color:white;padding:18px max(5%,calc((100% - 1200px)/2))}
+.topo a{color:#a7ddff;text-decoration:none;font-size:14px}.topo h1{margin:8px 0 2px;font-size:25px}
+main{max-width:1200px;margin:28px auto;padding:0 20px}h2{font-size:20px;margin:24px 0 10px}
+.intro{color:#41556f;line-height:1.65;max-width:950px}.painel,.card{background:#fff;border:1px solid #e1e8f1;box-shadow:0 3px 15px #18304908;border-radius:13px;padding:22px}
+.painel{display:flex;gap:17px;flex-wrap:wrap;align-items:end}.painel label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650;color:#41556f}
+select,button{border-radius:8px;border:1px solid #bfcddd;padding:10px 12px;font-size:15px;background:#fff;min-width:150px}
+button{background:#175db0;border-color:#175db0;color:white;cursor:pointer;min-width:120px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.kpi{padding:20px;background:#fff;border:1px solid #e1e8f1;border-radius:12px}.kpi b{font-size:23px;color:#1554a2}.kpi small{display:block;color:#61738d;margin-top:7px}
+.graficos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.graficos .card h3{margin:0 0 8px;font-size:16px}
+.graficos img{width:100%;height:auto}.tabela{border-collapse:collapse;min-width:750px;width:100%;font-size:13px}
+.tabela th,.tabela td{border-bottom:1px solid #e5ebf3;padding:9px 10px;text-align:right}
+.tabela th:first-child,.tabela td:first-child{text-align:left}.tabela th{background:#eaf2fc}
+.rolagem{overflow-x:auto}.erro{background:#fff0eb;color:#8b2d12;border:1px solid #ffc6b5;border-radius:9px;padding:19px}
+.nota{border-left:4px solid #4477bf;background:#edf4ff;padding:13px 16px;line-height:1.5;margin:12px 0}
+li{margin-bottom:8px;line-height:1.55}footer{text-align:center;color:#657992;padding:30px}
+@media(max-width:850px){.graficos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.painel>*{flex:1}}
+</style>
+</head>
+<body>
+<header class="topo"><a href="/">← Voltar ao NBA Analytics</a><h1>Projeto 2 · K-Means Clustering</h1><div>Descobrindo padrões estatísticos nas partidas da NBA</div></header>
+<main>
+{% if erro %}<div class="erro">{{ erro }}</div>{% else %}
+<p class="intro"><b>O que analisamos?</b> Para cada equipe, o algoritmo K-Means agrupa suas partidas considerando simultaneamente sete características: pontos, rebotes, assistências, roubos, bloqueios, faltas e cestas de três. Os dados são padronizados antes do cálculo. O grupo atribuído a cada jogo não representa uma nota de qualidade.</p>
+<form class="painel" method="get" action="/clustering">
+<label>Equipe<select name="time">{% for t in times %}<option value="{{t}}" {% if t == time %}selected{% endif %}>{{t}}</option>{% endfor %}</select></label>
+<label>Quantidade de grupos (K)<select name="k">{% for valor in [2,3,4] %}<option value="{{valor}}" {% if valor == k %}selected{% endif %}>K = {{valor}}</option>{% endfor %}</select></label>
+<label>Variável para gráficos<select name="variavel">{% for codigo,nome in variaveis.items() %}<option value="{{codigo}}" {% if codigo == variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
+<button type="submit">Analisar</button>
+</form>
+<div class="kpis"><div class="kpi"><b>{{n_jogos}}</b><small>Partidas válidas da equipe</small></div><div class="kpi"><b>{{k}}</b><small>Clusters escolhidos</small></div><div class="kpi"><b>{{"%.3f"|format(silhouette)}}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{"%.2f"|format(inercia)}}</b><small>Inércia</small></div></div>
+<section class="card"><h2>1. Perfil médio dos grupos</h2><p class="intro">Cada linha resume as estatísticas médias dos jogos atribuídos ao grupo. Não presuma que o grupo 0 é o melhor: o número é apenas um identificador.</p><div class="rolagem">{{perfis|safe}}</div>
+<h3>Leitura dos resultados</h3><ul>{% for texto in interpretacoes %}<li>{{texto}}</li>{% endfor %}</ul>
+<div class="nota">As médias acima são em unidades originais: pontos, rebotes etc. O K-Means, porém, calcula distâncias com as variáveis padronizadas. Os destaques são relativos à média da própria equipe. O rótulo "ofensivo", "defensivo" ou "equilibrado" precisa ser justificado considerando as sete variáveis, não apenas uma.</div></section>
+<h2>2. Visualizações exigidas no Projeto 2</h2><div class="graficos">
+{% for chave,titulo in [('scatter','Dispersão de partidas'),('boxplot','Boxplot por grupo'),('radar','Radar dos perfis'),('histograma','Histograma'),('evolucao','Evolução mensal'),('barras','Quantidade por grupo'),('comparacao','Comparação de K')] %}
+<article class="card"><h3>{{titulo}}</h3><img src="data:image/png;base64,{{graficos[chave]}}" alt="{{titulo}}"></article>
+{% endfor %}</div>
+<section class="card" style="margin-top:16px"><h2>3. Avaliação: K = 2, 3 ou 4?</h2><div class="rolagem">{{metricas|safe}}</div><p class="intro">A Silhouette vai de -1 a 1, aproximadamente. Valores maiores geralmente indicam grupos mais compactos e separados. A inércia tende a diminuir quando K aumenta, portanto não deve ser usada isoladamente para escolher K.</p>
+<p><b>Maior Silhouette nesta equipe:</b> {% if melhork is not none %}K = {{melhork}}{% else %}não disponível{% endif %}. A interpretação esportiva também deve ser considerada.</p></section>
+<section class="card" style="margin-top:16px"><h2>4. Teoria do algoritmo</h2>
+<p><b>Centroide:</b> vetor das médias das sete variáveis padronizadas de cada grupo. <b>Distância euclidiana:</b> distância geométrica entre vetores. <b>Convergência:</b> o algoritmo para quando os grupos/centros estabilizam conforme seus critérios de parada.</p>
+<p><b>Parâmetros:</b> <code>n_clusters</code> = 2, 3 ou 4; <code>init='k-means++'</code> melhora a escolha inicial dos centroides; <code>n_init=10</code> executa dez inicializações; <code>random_state=42</code> permite reproduzir os resultados.</p>
+<p><b>Silhouette Score:</b> valores maiores geralmente indicam grupos mais compactos e separados; um valor perto de zero indica sobreposição, e valores negativos podem indicar classificação inadequada. A comparação entre K só é válida para a mesma equipe e preparação dos dados.</p>
+<p><b>Função de custo:</b> minimizar a soma dos quadrados das distâncias entre cada partida e o centroide do grupo a que pertence (inércia). O K-Means não utiliza resultados de vitória/derrota como rótulos de treinamento.</p>
+<div class="nota"><b>Importante:</b> o Scatter Plot mostra apenas pontos e assistências, mas o agrupamento foi calculado em sete dimensões. O radar usa a escala visual de 0 a 1 por variável, considerando os jogos do time; seus valores não representam pontos reais. Escala mais alta não significa desempenho melhor em faltas. O gráfico de evolução mostra a frequência mensal de partidas por grupo na temporada mais recente disponível, não uma sequência contínua de desempenhos.</div></section>
+{% endif %}
+</main><footer>NBA Analytics — Game Insights · UFAPE · Projeto 2 / Parte 1</footer>
+</body></html>
