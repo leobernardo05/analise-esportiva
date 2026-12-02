@@ -1,0 +1,301 @@
+nome_time,modelo,k,qtd_partidas,grupos,ruido,partidas_silhouette,silhouette,configuracao
+Atlanta Hawks,Hierárquico,2,75,2,0,75,0.1598285455956062,K=2
+Atlanta Hawks,Hierárquico,3,75,3,0,75,0.09673776894519365,K=3
+Atlanta Hawks,Hierárquico,4,75,4,0,75,0.11132465796606349,K=4
+Atlanta Hawks,DBSCAN,0,75,1,3,72,,eps=2.7; min_samples=5
+Atlanta Hawks,GMM,2,75,2,0,75,0.13855256731075363,K=2
+Atlanta Hawks,GMM,3,75,3,0,75,0.09587236765688675,K=3
+Atlanta Hawks,GMM,4,75,4,0,75,0.09896339831155346,K=4
+Atlanta Hawks,Espectral,2,75,2,0,75,0.16647383420633471,K=2
+Atlanta Hawks,Espectral,3,75,3,0,75,0.12433522712254488,K=3
+Atlanta Hawks,Espectral,4,75,4,0,75,0.13853583314751503,K=4
+Boston Celtics,Hierárquico,2,74,2,0,74,0.20901856009401415,K=2
+Boston Celtics,Hierárquico,3,74,3,0,74,0.1519457486501391,K=3
+Boston Celtics,Hierárquico,4,74,4,0,74,0.15169265511563337,K=4
+Boston Celtics,DBSCAN,0,74,1,1,73,,eps=2.7; min_samples=5
+Boston Celtics,GMM,2,74,2,0,74,0.18260615870477004,K=2
+Boston Celtics,GMM,3,74,3,0,74,0.16374366378042843,K=3
+Boston Celtics,GMM,4,74,4,0,74,0.09033209444378888,K=4
+Boston Celtics,Espectral,2,74,2,0,74,0.20103484462490492,K=2
+Boston Celtics,Espectral,3,74,3,0,74,0.16470004875678879,K=3
+Boston Celtics,Espectral,4,74,4,0,74,0.14763774492936654,K=4
+Brooklyn Nets,Hierárquico,2,75,2,0,75,0.1412193792106433,K=2
+Brooklyn Nets,Hierárquico,3,75,3,0,75,0.15163407118999964,K=3
+Brooklyn Nets,Hierárquico,4,75,4,0,75,0.14654408988269646,K=4
+Brooklyn Nets,DBSCAN,0,75,1,3,72,,eps=2.7; min_samples=5
+Brooklyn Nets,GMM,2,75,2,0,75,0.15968885133361266,K=2
+Brooklyn Nets,GMM,3,75,3,0,75,0.10638200080543991,K=3
+Brooklyn Nets,GMM,4,75,4,0,75,0.13595740649435248,K=4
+Brooklyn Nets,Espectral,2,75,2,0,75,0.17330276966533392,K=2
+Brooklyn Nets,Espectral,3,75,3,0,75,0.18608971057187917,K=3
+Brooklyn Nets,Espectral,4,75,4,0,75,0.16787765570521473,K=4
+Charlotte Hornets,Hierárquico,2,75,2,0,75,0.18705170634783716,K=2
+Charlotte Hornets,Hierárquico,3,75,3,0,75,0.15709329070825875,K=3
+Charlotte Hornets,Hierárquico,4,75,4,0,75,0.14306978852723506,K=4
+Charlotte Hornets,DBSCAN,0,75,1,1,74,,eps=2.7; min_samples=5
+Charlotte Hornets,GMM,2,75,2,0,75,0.12725128067925703,K=2
+Charlotte Hornets,GMM,3,75,3,0,75,0.11095808277068336,K=3
+Charlotte Hornets,GMM,4,75,4,0,75,0.13611747658726245,K=4
+Charlotte Hornets,Espectral,2,75,2,0,75,0.18704788025625313,K=2
+Charlotte Hornets,Espectral,3,75,3,0,75,0.15842398720002482,K=3
+Charlotte Hornets,Espectral,4,75,4,0,75,0.13783388510009367,K=4
+Chicago Bulls,Hierárquico,2,74,2,0,74,0.1623791353653686,K=2
+Chicago Bulls,Hierárquico,3,74,3,0,74,0.1320617370329459,K=3
+Chicago Bulls,Hierárquico,4,74,4,0,74,0.12916123372120578,K=4
+Chicago Bulls,DBSCAN,0,74,1,3,71,,eps=2.7; min_samples=5
+Chicago Bulls,GMM,2,74,2,0,74,0.12115577912256159,K=2
+Chicago Bulls,GMM,3,74,3,0,74,0.1511416606687029,K=3
+Chicago Bulls,GMM,4,74,4,0,74,0.09157095561435542,K=4
+Chicago Bulls,Espectral,2,74,2,0,74,0.17970709545527647,K=2
+Chicago Bulls,Espectral,3,74,3,0,74,0.1697551682301952,K=3
+Chicago Bulls,Espectral,4,74,4,0,74,0.16656901670197047,K=4
+Cleveland Cavaliers,Hierárquico,2,74,2,0,74,0.1967162527650291,K=2
+Cleveland Cavaliers,Hierárquico,3,74,3,0,74,0.09200880270536844,K=3
+Cleveland Cavaliers,Hierárquico,4,74,4,0,74,0.10477894652452444,K=4
+Cleveland Cavaliers,DBSCAN,0,74,1,4,70,,eps=2.7; min_samples=5
+Cleveland Cavaliers,GMM,2,74,2,0,74,0.15068240557621068,K=2
+Cleveland Cavaliers,GMM,3,74,3,0,74,0.09833900319553585,K=3
+Cleveland Cavaliers,GMM,4,74,4,0,74,0.11381603119737764,K=4
+Cleveland Cavaliers,Espectral,2,74,2,0,74,0.1727527381154086,K=2
+Cleveland Cavaliers,Espectral,3,74,3,0,74,0.10818503755232052,K=3
+Cleveland Cavaliers,Espectral,4,74,4,0,74,0.10665057828060164,K=4
+Dallas Mavericks,Hierárquico,2,74,2,0,74,0.17235405051664843,K=2
+Dallas Mavericks,Hierárquico,3,74,3,0,74,0.15294947735442227,K=3
+Dallas Mavericks,Hierárquico,4,74,4,0,74,0.13747047179076335,K=4
+Dallas Mavericks,DBSCAN,0,74,1,2,72,,eps=2.7; min_samples=5
+Dallas Mavericks,GMM,2,74,2,0,74,0.10001960581657403,K=2
+Dallas Mavericks,GMM,3,74,3,0,74,0.12023147538527566,K=3
+Dallas Mavericks,GMM,4,74,4,0,74,0.10193648314845587,K=4
+Dallas Mavericks,Espectral,2,74,2,0,74,0.17434242028712646,K=2
+Dallas Mavericks,Espectral,3,74,3,0,74,0.14188906500115434,K=3
+Dallas Mavericks,Espectral,4,74,4,0,74,0.14869753612374753,K=4
+Denver Nuggets,Hierárquico,2,76,2,0,76,0.1575393152543821,K=2
+Denver Nuggets,Hierárquico,3,76,3,0,76,0.13973856012771724,K=3
+Denver Nuggets,Hierárquico,4,76,4,0,76,0.13450049013921023,K=4
+Denver Nuggets,DBSCAN,0,76,1,1,75,,eps=2.7; min_samples=5
+Denver Nuggets,GMM,2,76,2,0,76,0.15604778594256064,K=2
+Denver Nuggets,GMM,3,76,3,0,76,0.06084778403415332,K=3
+Denver Nuggets,GMM,4,76,4,0,76,0.10128631852851322,K=4
+Denver Nuggets,Espectral,2,76,2,0,76,0.1983137802659563,K=2
+Denver Nuggets,Espectral,3,76,3,0,76,0.15340103708609135,K=3
+Denver Nuggets,Espectral,4,76,4,0,76,0.14581542934884784,K=4
+Detroit Pistons,Hierárquico,2,74,2,0,74,0.18293017348552326,K=2
+Detroit Pistons,Hierárquico,3,74,3,0,74,0.14762233220911608,K=3
+Detroit Pistons,Hierárquico,4,74,4,0,74,0.143567465892364,K=4
+Detroit Pistons,DBSCAN,0,74,1,1,73,,eps=2.7; min_samples=5
+Detroit Pistons,GMM,2,74,2,0,74,0.1759412147987365,K=2
+Detroit Pistons,GMM,3,74,3,0,74,0.09543322957346947,K=3
+Detroit Pistons,GMM,4,74,4,0,74,0.11027289366167745,K=4
+Detroit Pistons,Espectral,2,74,2,0,74,0.1901116633071717,K=2
+Detroit Pistons,Espectral,3,74,3,0,74,0.12573711162826767,K=3
+Detroit Pistons,Espectral,4,74,4,0,74,0.13205138089468565,K=4
+Golden State Warriors,Hierárquico,2,75,2,0,75,0.2059125248025628,K=2
+Golden State Warriors,Hierárquico,3,75,3,0,75,0.14681039049264208,K=3
+Golden State Warriors,Hierárquico,4,75,4,0,75,0.13604158822694523,K=4
+Golden State Warriors,DBSCAN,0,75,1,0,75,,eps=2.7; min_samples=5
+Golden State Warriors,GMM,2,75,2,0,75,0.18909148170796433,K=2
+Golden State Warriors,GMM,3,75,3,0,75,0.1476069092883131,K=3
+Golden State Warriors,GMM,4,75,4,0,75,0.12985371942928423,K=4
+Golden State Warriors,Espectral,2,75,2,0,75,0.21599081488073418,K=2
+Golden State Warriors,Espectral,3,75,3,0,75,0.14987462528624126,K=3
+Golden State Warriors,Espectral,4,75,4,0,75,0.1474747359175532,K=4
+Houston Rockets,Hierárquico,2,74,2,0,74,0.2071822410812634,K=2
+Houston Rockets,Hierárquico,3,74,3,0,74,0.13880737370503626,K=3
+Houston Rockets,Hierárquico,4,74,4,0,74,0.1336963194863054,K=4
+Houston Rockets,DBSCAN,0,74,1,0,74,,eps=2.7; min_samples=5
+Houston Rockets,GMM,2,74,2,0,74,0.15388905353649246,K=2
+Houston Rockets,GMM,3,74,3,0,74,0.1334376647226078,K=3
+Houston Rockets,GMM,4,74,4,0,74,0.12538263402940159,K=4
+Houston Rockets,Espectral,2,74,2,0,74,0.20568880833839112,K=2
+Houston Rockets,Espectral,3,74,3,0,74,0.14544845391001376,K=3
+Houston Rockets,Espectral,4,74,4,0,74,0.134112172950306,K=4
+Indiana Pacers,Hierárquico,2,75,2,0,75,0.2169544942158908,K=2
+Indiana Pacers,Hierárquico,3,75,3,0,75,0.16386278675376856,K=3
+Indiana Pacers,Hierárquico,4,75,4,0,75,0.12378293830509293,K=4
+Indiana Pacers,DBSCAN,0,75,1,3,72,,eps=2.7; min_samples=5
+Indiana Pacers,GMM,2,75,2,0,75,0.17845384755330354,K=2
+Indiana Pacers,GMM,3,75,3,0,75,0.08542622828133928,K=3
+Indiana Pacers,GMM,4,75,4,0,75,0.09070765038190547,K=4
+Indiana Pacers,Espectral,2,75,2,0,75,0.21271223283108018,K=2
+Indiana Pacers,Espectral,3,75,3,0,75,0.16990810687060953,K=3
+Indiana Pacers,Espectral,4,75,4,0,75,0.14008593434155564,K=4
+Los Angeles Clippers,Hierárquico,2,75,2,0,75,0.14159860195649124,K=2
+Los Angeles Clippers,Hierárquico,3,75,3,0,75,0.09981061752229833,K=3
+Los Angeles Clippers,Hierárquico,4,75,4,0,75,0.10101765760691543,K=4
+Los Angeles Clippers,DBSCAN,0,75,1,5,70,,eps=2.7; min_samples=5
+Los Angeles Clippers,GMM,2,75,2,0,75,0.10011614385352847,K=2
+Los Angeles Clippers,GMM,3,75,3,0,75,0.08179681372218617,K=3
+Los Angeles Clippers,GMM,4,75,4,0,75,0.03427501896194275,K=4
+Los Angeles Clippers,Espectral,2,75,2,0,75,0.16918663346019203,K=2
+Los Angeles Clippers,Espectral,3,75,3,0,75,0.13466465983579606,K=3
+Los Angeles Clippers,Espectral,4,75,4,0,75,0.14237087804319873,K=4
+Los Angeles Lakers,Hierárquico,2,74,2,0,74,0.14093102077468783,K=2
+Los Angeles Lakers,Hierárquico,3,74,3,0,74,0.12748216009893965,K=3
+Los Angeles Lakers,Hierárquico,4,74,4,0,74,0.14098768336753117,K=4
+Los Angeles Lakers,DBSCAN,0,74,1,4,70,,eps=2.7; min_samples=5
+Los Angeles Lakers,GMM,2,74,2,0,74,0.2616476924940097,K=2
+Los Angeles Lakers,GMM,3,74,3,0,74,0.10100153605064265,K=3
+Los Angeles Lakers,GMM,4,74,4,0,74,0.09762493723837469,K=4
+Los Angeles Lakers,Espectral,2,74,2,0,74,0.14855861038345033,K=2
+Los Angeles Lakers,Espectral,3,74,3,0,74,0.1549478919773164,K=3
+Los Angeles Lakers,Espectral,4,74,4,0,74,0.14544337471285784,K=4
+Memphis Grizzlies,Hierárquico,2,74,2,0,74,0.18755958429136907,K=2
+Memphis Grizzlies,Hierárquico,3,74,3,0,74,0.16775581520360036,K=3
+Memphis Grizzlies,Hierárquico,4,74,4,0,74,0.15289250289061646,K=4
+Memphis Grizzlies,DBSCAN,0,74,1,2,72,,eps=2.7; min_samples=5
+Memphis Grizzlies,GMM,2,74,2,0,74,0.16220445897412797,K=2
+Memphis Grizzlies,GMM,3,74,3,0,74,0.10908779904274503,K=3
+Memphis Grizzlies,GMM,4,74,4,0,74,0.13267309667729096,K=4
+Memphis Grizzlies,Espectral,2,74,2,0,74,0.15366919432466394,K=2
+Memphis Grizzlies,Espectral,3,74,3,0,74,0.16783906709021218,K=3
+Memphis Grizzlies,Espectral,4,74,4,0,74,0.15232415788711692,K=4
+Miami Heat,Hierárquico,2,75,2,0,75,0.2693871604307383,K=2
+Miami Heat,Hierárquico,3,75,3,0,75,0.1823586406775196,K=3
+Miami Heat,Hierárquico,4,75,4,0,75,0.1502396226819174,K=4
+Miami Heat,DBSCAN,0,75,1,1,74,,eps=2.7; min_samples=5
+Miami Heat,GMM,2,75,2,0,75,0.08727909972795711,K=2
+Miami Heat,GMM,3,75,3,0,75,0.09855161813367828,K=3
+Miami Heat,GMM,4,75,4,0,75,0.14958767562944933,K=4
+Miami Heat,Espectral,2,75,2,0,75,0.19738423999841165,K=2
+Miami Heat,Espectral,3,75,3,0,75,0.1705055743400283,K=3
+Miami Heat,Espectral,4,75,4,0,75,0.14299385364248257,K=4
+Milwaukee Bucks,Hierárquico,2,74,2,0,74,0.12786838325254668,K=2
+Milwaukee Bucks,Hierárquico,3,74,3,0,74,0.12744308121824272,K=3
+Milwaukee Bucks,Hierárquico,4,74,4,0,74,0.11285851713664054,K=4
+Milwaukee Bucks,DBSCAN,0,74,1,2,72,,eps=2.7; min_samples=5
+Milwaukee Bucks,GMM,2,74,2,0,74,0.019624943348325125,K=2
+Milwaukee Bucks,GMM,3,74,3,0,74,0.10434811388473056,K=3
+Milwaukee Bucks,GMM,4,74,4,0,74,0.09131935478481362,K=4
+Milwaukee Bucks,Espectral,2,74,2,0,74,0.1422232122354843,K=2
+Milwaukee Bucks,Espectral,3,74,3,0,74,0.15031849350525164,K=3
+Milwaukee Bucks,Espectral,4,74,4,0,74,0.14861314506790443,K=4
+Minnesota Timberwolves,Hierárquico,2,74,2,0,74,0.14810964534970905,K=2
+Minnesota Timberwolves,Hierárquico,3,74,3,0,74,0.10954968886656123,K=3
+Minnesota Timberwolves,Hierárquico,4,74,4,0,74,0.12362617743661518,K=4
+Minnesota Timberwolves,DBSCAN,0,74,1,1,73,,eps=2.7; min_samples=5
+Minnesota Timberwolves,GMM,2,74,2,0,74,0.13706475862405462,K=2
+Minnesota Timberwolves,GMM,3,74,3,0,74,0.12589522135909484,K=3
+Minnesota Timberwolves,GMM,4,74,4,0,74,0.09400428215754911,K=4
+Minnesota Timberwolves,Espectral,2,74,2,0,74,0.17934168322670294,K=2
+Minnesota Timberwolves,Espectral,3,74,3,0,74,0.16245951845421908,K=3
+Minnesota Timberwolves,Espectral,4,74,4,0,74,0.12481097626430704,K=4
+New Orleans Pelicans,Hierárquico,2,76,2,0,76,0.17806835697231327,K=2
+New Orleans Pelicans,Hierárquico,3,76,3,0,76,0.1665763577646116,K=3
+New Orleans Pelicans,Hierárquico,4,76,4,0,76,0.13150322925124164,K=4
+New Orleans Pelicans,DBSCAN,0,76,1,2,74,,eps=2.7; min_samples=5
+New Orleans Pelicans,GMM,2,76,2,0,76,0.13343748267608824,K=2
+New Orleans Pelicans,GMM,3,76,3,0,76,0.15318017248316376,K=3
+New Orleans Pelicans,GMM,4,76,4,0,76,0.13323122215686087,K=4
+New Orleans Pelicans,Espectral,2,76,2,0,76,0.16977229807599867,K=2
+New Orleans Pelicans,Espectral,3,76,3,0,76,0.1491589339453047,K=3
+New Orleans Pelicans,Espectral,4,76,4,0,76,0.13669819944858327,K=4
+New York Knicks,Hierárquico,2,75,2,0,75,0.18391156400183875,K=2
+New York Knicks,Hierárquico,3,75,3,0,75,0.150346542527892,K=3
+New York Knicks,Hierárquico,4,75,4,0,75,0.15703129843889602,K=4
+New York Knicks,DBSCAN,0,75,1,2,73,,eps=2.7; min_samples=5
+New York Knicks,GMM,2,75,2,0,75,0.19373291500116913,K=2
+New York Knicks,GMM,3,75,3,0,75,0.09162220936308425,K=3
+New York Knicks,GMM,4,75,4,0,75,0.14715793279420591,K=4
+New York Knicks,Espectral,2,75,2,0,75,0.1993254046769804,K=2
+New York Knicks,Espectral,3,75,3,0,75,0.14449239513060225,K=3
+New York Knicks,Espectral,4,75,4,0,75,0.14781159136326025,K=4
+Oklahoma City Thunder,Hierárquico,2,75,2,0,75,0.13564153519665959,K=2
+Oklahoma City Thunder,Hierárquico,3,75,3,0,75,0.12834842391145473,K=3
+Oklahoma City Thunder,Hierárquico,4,75,4,0,75,0.1458656345006875,K=4
+Oklahoma City Thunder,DBSCAN,0,75,1,3,72,,eps=2.7; min_samples=5
+Oklahoma City Thunder,GMM,2,75,2,0,75,0.1847886802859832,K=2
+Oklahoma City Thunder,GMM,3,75,3,0,75,0.054383535954793095,K=3
+Oklahoma City Thunder,GMM,4,75,4,0,75,0.10709078720980429,K=4
+Oklahoma City Thunder,Espectral,2,75,2,0,75,0.18349259454958938,K=2
+Oklahoma City Thunder,Espectral,3,75,3,0,75,0.1412446580608716,K=3
+Oklahoma City Thunder,Espectral,4,75,4,0,75,0.14244874477985428,K=4
+Orlando Magic,Hierárquico,2,74,2,0,74,0.1326269743552967,K=2
+Orlando Magic,Hierárquico,3,74,3,0,74,0.11279101870802193,K=3
+Orlando Magic,Hierárquico,4,74,4,0,74,0.13687182106012688,K=4
+Orlando Magic,DBSCAN,0,74,1,3,71,,eps=2.7; min_samples=5
+Orlando Magic,GMM,2,74,2,0,74,0.10039245466681876,K=2
+Orlando Magic,GMM,3,74,3,0,74,0.07620775986369292,K=3
+Orlando Magic,GMM,4,74,4,0,74,0.0871777613642436,K=4
+Orlando Magic,Espectral,2,74,2,0,74,0.15628586265177988,K=2
+Orlando Magic,Espectral,3,74,3,0,74,0.1390057453502476,K=3
+Orlando Magic,Espectral,4,74,4,0,74,0.14637539280921125,K=4
+Philadelphia 76ers,Hierárquico,2,74,2,0,74,0.1753626499595025,K=2
+Philadelphia 76ers,Hierárquico,3,74,3,0,74,0.11629428335568788,K=3
+Philadelphia 76ers,Hierárquico,4,74,4,0,74,0.12351750330758714,K=4
+Philadelphia 76ers,DBSCAN,0,74,1,2,72,,eps=2.7; min_samples=5
+Philadelphia 76ers,GMM,2,74,2,0,74,0.18846642210613565,K=2
+Philadelphia 76ers,GMM,3,74,3,0,74,0.10156387106059028,K=3
+Philadelphia 76ers,GMM,4,74,4,0,74,0.10645236851797396,K=4
+Philadelphia 76ers,Espectral,2,74,2,0,74,0.19405419550707578,K=2
+Philadelphia 76ers,Espectral,3,74,3,0,74,0.1729192881894827,K=3
+Philadelphia 76ers,Espectral,4,74,4,0,74,0.1342704521366221,K=4
+Phoenix Suns,Hierárquico,2,74,2,0,74,0.19210706012660894,K=2
+Phoenix Suns,Hierárquico,3,74,3,0,74,0.11365469763792392,K=3
+Phoenix Suns,Hierárquico,4,74,4,0,74,0.10977774786235335,K=4
+Phoenix Suns,DBSCAN,0,74,1,5,69,,eps=2.7; min_samples=5
+Phoenix Suns,GMM,2,74,2,0,74,0.060065997091150576,K=2
+Phoenix Suns,GMM,3,74,3,0,74,0.06416192738917048,K=3
+Phoenix Suns,GMM,4,74,4,0,74,0.08783184467218057,K=4
+Phoenix Suns,Espectral,2,74,2,0,74,0.15335532106003777,K=2
+Phoenix Suns,Espectral,3,74,3,0,74,0.12326880690074486,K=3
+Phoenix Suns,Espectral,4,74,4,0,74,0.1357423418365591,K=4
+Portland Trail Blazers,Hierárquico,2,76,2,0,76,0.20035234122097625,K=2
+Portland Trail Blazers,Hierárquico,3,76,3,0,76,0.18418700345592667,K=3
+Portland Trail Blazers,Hierárquico,4,76,4,0,76,0.12094987051675875,K=4
+Portland Trail Blazers,DBSCAN,0,76,1,3,73,,eps=2.7; min_samples=5
+Portland Trail Blazers,GMM,2,76,2,0,76,0.17577789710710334,K=2
+Portland Trail Blazers,GMM,3,76,3,0,76,0.19537864445050712,K=3
+Portland Trail Blazers,GMM,4,76,4,0,76,0.1305075469084069,K=4
+Portland Trail Blazers,Espectral,2,76,2,0,76,0.20747576864478842,K=2
+Portland Trail Blazers,Espectral,3,76,3,0,76,0.13553430183408355,K=3
+Portland Trail Blazers,Espectral,4,76,4,0,76,0.1095485126573833,K=4
+Sacramento Kings,Hierárquico,2,76,2,0,76,0.17862583131603388,K=2
+Sacramento Kings,Hierárquico,3,76,3,0,76,0.14066848591734643,K=3
+Sacramento Kings,Hierárquico,4,76,4,0,76,0.12717512490328117,K=4
+Sacramento Kings,DBSCAN,0,76,1,1,75,,eps=2.7; min_samples=5
+Sacramento Kings,GMM,2,76,2,0,76,0.17979704542366723,K=2
+Sacramento Kings,GMM,3,76,3,0,76,0.1248241801984675,K=3
+Sacramento Kings,GMM,4,76,4,0,76,0.1329006711139783,K=4
+Sacramento Kings,Espectral,2,76,2,0,76,0.19460698459133668,K=2
+Sacramento Kings,Espectral,3,76,3,0,76,0.15580908876445446,K=3
+Sacramento Kings,Espectral,4,76,4,0,76,0.15808017481003347,K=4
+San Antonio Spurs,Hierárquico,2,74,2,0,74,0.17398410207800824,K=2
+San Antonio Spurs,Hierárquico,3,74,3,0,74,0.16894166568844446,K=3
+San Antonio Spurs,Hierárquico,4,74,4,0,74,0.1775864080355315,K=4
+San Antonio Spurs,DBSCAN,0,74,1,3,71,,eps=2.7; min_samples=5
+San Antonio Spurs,GMM,2,74,2,0,74,0.15873556859225857,K=2
+San Antonio Spurs,GMM,3,74,3,0,74,0.15943073617313921,K=3
+San Antonio Spurs,GMM,4,74,4,0,74,0.10444663987981039,K=4
+San Antonio Spurs,Espectral,2,74,2,0,74,0.18855435796793038,K=2
+San Antonio Spurs,Espectral,3,74,3,0,74,0.1700901423178789,K=3
+San Antonio Spurs,Espectral,4,74,4,0,74,0.14311062693537077,K=4
+Toronto Raptors,Hierárquico,2,74,2,0,74,0.12943055356889008,K=2
+Toronto Raptors,Hierárquico,3,74,3,0,74,0.11506131531421868,K=3
+Toronto Raptors,Hierárquico,4,74,4,0,74,0.13262850488234026,K=4
+Toronto Raptors,DBSCAN,0,74,1,4,70,,eps=2.7; min_samples=5
+Toronto Raptors,GMM,2,74,2,0,74,0.13761371393988778,K=2
+Toronto Raptors,GMM,3,74,3,0,74,0.09636668354522292,K=3
+Toronto Raptors,GMM,4,74,4,0,74,0.08915927358921878,K=4
+Toronto Raptors,Espectral,2,74,2,0,74,0.16128600230519335,K=2
+Toronto Raptors,Espectral,3,74,3,0,74,0.12305008743922118,K=3
+Toronto Raptors,Espectral,4,74,4,0,74,0.1563469298445047,K=4
+Utah Jazz,Hierárquico,2,75,2,0,75,0.1512696297662038,K=2
+Utah Jazz,Hierárquico,3,75,3,0,75,0.14687112782178738,K=3
+Utah Jazz,Hierárquico,4,75,4,0,75,0.14469288056210444,K=4
+Utah Jazz,DBSCAN,0,75,1,1,74,,eps=2.7; min_samples=5
+Utah Jazz,GMM,2,75,2,0,75,0.06243504816898735,K=2
+Utah Jazz,GMM,3,75,3,0,75,0.08961394173006083,K=3
+Utah Jazz,GMM,4,75,4,0,75,0.14216312381411553,K=4
+Utah Jazz,Espectral,2,75,2,0,75,0.15731444971697378,K=2
+Utah Jazz,Espectral,3,75,3,0,75,0.1483808483795718,K=3
+Utah Jazz,Espectral,4,75,4,0,75,0.14655573014950057,K=4
+Washington Wizards,Hierárquico,2,74,2,0,74,0.16588968977170618,K=2
+Washington Wizards,Hierárquico,3,74,3,0,74,0.12272074925156447,K=3
+Washington Wizards,Hierárquico,4,74,4,0,74,0.14797662872767098,K=4
+Washington Wizards,DBSCAN,0,74,1,2,72,,eps=2.7; min_samples=5
+Washington Wizards,GMM,2,74,2,0,74,0.17887990621814875,K=2
+Washington Wizards,GMM,3,74,3,0,74,0.15766354277579323,K=3
+Washington Wizards,GMM,4,74,4,0,74,0.1243029607329036,K=4
+Washington Wizards,Espectral,2,74,2,0,74,0.18939801078923532,K=2
+Washington Wizards,Espectral,3,74,3,0,74,0.16947676544769927,K=3
+Washington Wizards,Espectral,4,74,4,0,74,0.16572105645737373,K=4

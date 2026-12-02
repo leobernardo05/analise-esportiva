@@ -805,6 +805,11 @@ from clustering.web import bp_clustering
 
 app.register_blueprint(bp_clustering)
 
+# implementação de clustering de comparação como parte 2 do projeto 2 
+from clustering.comparacao import bp_comparacao
+
+app.register_blueprint(bp_comparacao)
+
 # ==========================================
 # 12. EXECUÇÃO DA APLICAÇÃO
 # ==========================================
