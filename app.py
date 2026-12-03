@@ -800,7 +800,10 @@ def inicio():
         **relatorio,
     )
 
+# implementação parte 3 dos clustering
+from clustering.equipes import bp_equipes
 
+app.register_blueprint(bp_equipes)
 
 # ==========================================
 # 12. EXECUÇÃO DA APLICAÇÃO

@@ -1,0 +1,14 @@
+modelo,k,grupos,ruido,qtd_equipes,equipes_avaliadas,silhouette,inercia,bic,configuracao,criterio_eps,cobertura
+K-Means,2,2,0,30,30,0.17399385987711877,165.5446222745124,,K=2; k-means++; n_init=10,,1.0
+K-Means,3,3,0,30,30,0.17143351083459046,133.6964631501945,,K=3; k-means++; n_init=10,,1.0
+K-Means,4,4,0,30,30,0.16473709891478594,115.5770686522799,,K=4; k-means++; n_init=10,,1.0
+Hierárquico,2,2,0,30,30,0.16142276170137343,,,K=2; Ward,,1.0
+Hierárquico,3,3,0,30,30,0.17647644124626813,,,K=3; Ward,,1.0
+Hierárquico,4,4,0,30,30,0.15896109000325748,,,K=4; Ward,,1.0
+DBSCAN,0,1,0,30,30,,,,eps=3.25; min_samples=3,fallback: maior cobertura; silhouette pode ser N/D,1.0
+GMM,2,2,0,30,30,0.1544272934472901,,705.7275873314502,K=2; gaussianas; covariancia completa,,1.0
+GMM,3,3,0,30,30,0.1747426177697008,,746.262117279183,K=3; gaussianas; covariancia completa,,1.0
+GMM,4,4,0,30,30,0.16355935222616177,,599.1299990475499,K=4; gaussianas; covariancia completa,,1.0
+Espectral,2,2,0,30,30,0.17588343784010915,,,K=2; 8 vizinhos,,1.0
+Espectral,3,3,0,30,30,0.16226773168208658,,,K=3; 8 vizinhos,,1.0
+Espectral,4,4,0,30,30,0.1595244008024234,,,K=4; 8 vizinhos,,1.0
