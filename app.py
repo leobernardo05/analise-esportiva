@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 from flask import Flask, render_template, request
 import pandas as pd
 import numpy as np
@@ -813,5 +813,10 @@ app.register_blueprint(bp_comparacao)
 # ==========================================
 # 12. EXECUÇÃO DA APLICAÇÃO
 # ==========================================
+
+# Projeto 2 - Parte 3: agrupamento de equipes
+from clustering.equipes import bp_equipes
+app.register_blueprint(bp_equipes)
 if __name__ == "__main__":
     app.run(debug=True)
+

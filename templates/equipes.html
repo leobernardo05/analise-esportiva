@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBA Analytics | Projeto 2 - Parte 3</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#233958;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}
+header{background:#102743;color:white;padding:22px max(4%,calc((100% - 1240px)/2))}header a{color:#addbff;text-decoration:none;margin-right:20px;font-size:14px}h1{margin:14px 0 5px;font-size:27px}
+main{max-width:1240px;margin:28px auto;padding:0 20px}.intro{font-size:16px;line-height:1.65}.card,.filtros{background:white;border:1px solid #dfE7f1;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 3px 16px #142a4308}
+.filtros{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.filtros label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650}.filtros select,.filtros button{border:1px solid #bdccdc;border-radius:8px;padding:11px;font-size:15px;background:white;min-width:160px}.filtros button{background:#1862af;border-color:#1862af;color:white;cursor:pointer}
+.kpis,.graficos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kpi{background:white;border:1px solid #dfe7f1;padding:18px;border-radius:12px}.kpi b{display:block;color:#175eaa;font-size:24px}.kpi small{color:#65758c}
+.graficos{grid-template-columns:repeat(2,minmax(0,1fr))}.graficos img{width:100%;height:auto}.graficos .card{margin:0}.rolagem{overflow-x:auto}.tabela{border-collapse:collapse;min-width:820px;width:100%;font-size:13px}.tabela th,.tabela td{padding:9px 10px;border-bottom:1px solid #e5ebf2;text-align:right}.tabela th:first-child,.tabela td:first-child{text-align:left}.tabela th{background:#edf3fb}.nota{background:#ecf4fd;border-left:4px solid #226ab6;padding:14px 17px;line-height:1.55}.erro{background:#fff1ee;border:1px solid #eaa59a;padding:18px;border-radius:9px}li{margin:7px 0;line-height:1.5}footer{text-align:center;padding:28px;color:#66788e}
+@media(max-width:800px){.graficos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><nav><a href="/">← Projeto 1</a><a href="/clustering">Parte 1: K-Means</a><a href="/clustering/comparar">Parte 2: Partidas</a></nav><h1>Projeto 2 · Parte 3 — Perfis das equipes</h1><p>Comparação global de todos os times da NBA com cinco algoritmos de clustering</p></header>
+<main>
+{% if erro %}<div class="erro">{{erro}}</div>{% else %}
+<p class="intro"><strong>O que mudou?</strong> Nas Partes 1 e 2, cada observação era uma partida de um time. Nesta Parte 3, cada observação é um <strong>time</strong>, descrito pelas médias das sete estatísticas de seus jogos. Os algoritmos identificam semelhanças entre equipes, e não jogos isolados.</p>
+<form action="/clustering/equipes" method="get" class="filtros">
+<label>Algoritmo<select name="modelo">{% for m in metodos %}<option value="{{m}}" {% if m==modelo %}selected{% endif %}>{{m}}</option>{% endfor %}</select></label>
+<label>K (DBSCAN ignora K)<select name="k">{% for n in [2,3,4] %}<option value="{{n}}" {% if n==k %}selected{% endif %}>K = {{n}}</option>{% endfor %}</select></label>
+<label>Variável para os gráficos<select name="variavel">{% for cod,nome in variaveis.items() %}<option value="{{cod}}" {% if cod==variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
+<button type="submit">Analisar equipes</button>
+</form>
+<div class="kpis"><div class="kpi"><b>{{n_equipes}}</b><small>Equipes analisadas</small></div><div class="kpi"><b>{{n_grupos}}</b><small>Grupos encontrados</small></div><div class="kpi"><b>{% if sil==sil %}{{'%.3f'|format(sil)}}{% else %}N/D{% endif %}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{n_ruidos}}</b><small>Equipes como ruído</small></div></div>
+<section class="card"><h2>1. Quais equipes ficaram em cada grupo?</h2><div class="rolagem">{{tabelas.equipes|safe}}</div><div class="nota">As estatísticas da tabela são médias reais por partida. As classificações foram calculadas com médias padronizadas das sete variáveis. Os rótulos 0, 1 e 2 não são rankings.</div></section>
+<section class="card"><h2>2. Perfil médio dos grupos</h2><div class="rolagem">{{tabelas.perfis|safe}}</div><h3>Interpretação baseada nos dados</h3><ul>{% for texto in destaques %}<li>{{texto}}</li>{% endfor %}</ul></section>
+<h2>3. Sete visualizações dos agrupamentos</h2><div class="graficos">{% for key,titulo in [('scatter','Dispersão das equipes'),('boxplot','Boxplot por grupo'),('radar','Radar das sete estatísticas'),('histograma','Histograma das médias'),('temporal','Evolução mensal por grupo'),('barras','Quantidade de equipes por grupo'),('comparacao','Silhouette entre algoritmos')] %}<article class="card"><h3>{{titulo}}</h3><img src="data:image/png;base64,{{graficos[key]}}" alt="{{titulo}}"></article>{% endfor %}</div>
+<section class="card"><h2>4. Comparação dos cinco algoritmos</h2><div class="rolagem">{{tabelas.comparacao|safe}}</div><div class="nota"><b>DBSCAN:</b> os parâmetros são selecionados por uma grade documentada, buscando pelo menos dois clusters e cobertura de 70%. Se isso não ocorrer, pode haver Silhouette N/D. O Silhouette exclui ruídos no DBSCAN, por isso sua comparação exige cautela. A inércia é específica do K-Means; BIC é específico do GMM.</div></section>
+<section class="card"><h2>5. Teoria do método selecionado</h2><p><b>{{modelo}}</b>: {{teoria.ideia}}</p><p><b>Parâmetros:</b> {% if modelo=='DBSCAN' %}{{configuracao}}{% else %}{{teoria.parametros}}{% endif %}</p><p><b>Fundamento matemático:</b> {{teoria.matematica}}</p>{% if modelo=='DBSCAN' %}<p><b>Critério de escolha de eps:</b> {{criterio_eps}}</p>{% endif %}<div class="nota">O gráfico de dispersão é uma projeção em duas dimensões; o modelo utiliza sete. O radar emprega escala min–max somente para exibição. O gráfico temporal mostra a média mensal da variável nas partidas dos times agrupados (a atribuição de cada time foi calculada usando sua média de todo o período), não mudanças mensais de cluster.</div></section>
+{% endif %}</main><footer>NBA Analytics · UFAPE · Projeto 2 — Parte 3</footer></body></html>
