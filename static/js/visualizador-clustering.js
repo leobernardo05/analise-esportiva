@@ -45,3 +45,23 @@ document.querySelectorAll('[data-visualizador]').forEach((visualizador) => {
     mostrar(indiceInicial >= 0 ? indiceInicial : 0);
     opcoes.hidden = false;
 });
+
+const resumoTabelaGrupos = document.getElementById('dados-completos-grupos');
+const painelTabelaGrupos = resumoTabelaGrupos?.closest('details.detalhe-resultado');
+
+if (painelTabelaGrupos) {
+    document.querySelectorAll('.link-dados-grupo[href="#dados-completos-grupos"]').forEach((link) => {
+        link.addEventListener('click', (evento) => {
+            if (evento.defaultPrevented || evento.button !== 0 ||
+                evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+
+            evento.preventDefault();
+            painelTabelaGrupos.open = true;
+            if (window.location.hash !== link.hash) {
+                window.history.pushState(null, '', link.hash);
+            }
+            resumoTabelaGrupos.focus({ preventScroll: true });
+            painelTabelaGrupos.scrollIntoView({ block: 'start' });
+        });
+    });
+}
