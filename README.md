@@ -3,9 +3,9 @@
 
 ### Análise Exploratória de Dados Esportivos | UFAPE — 2026.2
 
-**NBA Analytics — Game Insights** é uma aplicação web desenvolvida em Python e Flask para análise exploratória das estatísticas de partidas da NBA.
+**NBA Analytics — Game Insights** é um relatório interativo em Python e Flask sobre desempenho e agrupamentos na NBA, desenvolvido para o Laboratório de Ciência de Dados da UFAPE.
 
-A plataforma permite visualizar dados esportivos por equipe, comparar desempenhos, analisar distribuições estatísticas e identificar observações atípicas por meio de diferentes métodos de detecção de outliers.
+O Projeto 1 descreve distribuições, compara equipes e investiga partidas atípicas. O Projeto 2 parte das mesmas sete estatísticas para agrupar partidas e equipes, e compara os perfis obtidos por cinco algoritmos.
 
 O sistema funciona como um **relatório estatístico interativo**, reunindo resultados, gráficos, tabelas comparativas e interpretações em linguagem acessível.
 
@@ -18,8 +18,7 @@ https://github.com/leobernardo05/analise-esportiva
 
 **Hospedagem:** Vercel  
 **Framework:** Flask  
-**Ambiente:** Produção  
-**Status do deployment:** READY
+**Produção verificada em 4 de dezembro de 2026:** branch `main`, commit `c121e93`. Para esta revisão do Projeto 2, use a execução local descrita abaixo.
 
 ---
 
@@ -355,6 +354,9 @@ analise-esportiva/
 ├── explorar.py
 ├── qualidade.py
 │
+├── clustering/              # Rotas, visualizações, interpretação e processamento offline
+├── tests/                   # Regressão com unittest
+│
 ├── metodos_outliers/
 │   ├── __init__.py
 │   ├── iqr.py
@@ -379,15 +381,22 @@ analise-esportiva/
 │       ├── outliers_knn.csv
 │       ├── outliers_dbscan.csv
 │       ├── outliers_lof.csv
-│       └── outros relatórios auxiliares
+│       ├── outros relatórios auxiliares
+│       └── clustering/      # Atribuições, perfis e métricas pré-calculados
 │
 ├── templates/
 │   ├── base.html
-│   └── index.html
+│   ├── index.html           # Projeto 1
+│   ├── clustering.html     # Parte 1 do Projeto 2
+│   ├── comparacao.html      # Parte 2 do Projeto 2
+│   ├── equipes.html         # Parte 3 do Projeto 2
+│   └── componentes compartilhados
 │
 ├── static/
 │   ├── css/
-│   │   └── style.css
+│   │   ├── style.css
+│   │   └── clustering.css
+│   ├── js/visualizador-clustering.js
 │   └── imagens PNG de referência
 │
 ├── public/
@@ -434,7 +443,7 @@ Define os estilos da interface Game Insights.
 
 **`public/static/css/style.css`**
 
-Disponibiliza a folha de estilos como arquivo estático no ambiente Vercel.
+Cópia histórica para distribuição estática. O layout Flask gera a URL `/static/css/style.css` e o servidor local usa a folha em `static/css/`.
 
 ---
 
@@ -516,7 +525,15 @@ Para executar novamente os algoritmos, instale as dependências completas:
 python -m pip install -r requirements-analise.txt
 ```
 
-Esse arquivo inclui também `scikit-learn` e `pyod`.
+Esse arquivo inclui também `scikit-learn` e `pyod`. Depois de preparar `data/processed/dados_tratados.csv` com `python explorar.py`, reproduza os agrupamentos a partir da raiz do repositório.
+
+```powershell
+python -m clustering.processar_kmeans
+python -m clustering.processar_modelos
+python -m clustering.processar_equipes
+```
+
+Esses comandos regeneram os CSVs do Projeto 2. Para apenas abrir a aplicação, use os CSVs versionados. Para executar a regressão local, rode `python -m unittest discover -s tests`.
 
 ### 8.6. Reprocessar dados
 
@@ -539,7 +556,7 @@ Os resultados são exportados para `data/processed/`.
 
 ## 9. Deploy na Vercel
 
-A aplicação está publicada na Vercel, utilizando a integração com o repositório GitHub.
+O endereço público está associado ao commit de produção identificado no início do README. A revisão do Projeto 2 foi validada localmente.
 
 ### Endereço da aplicação
 
@@ -629,9 +646,13 @@ Apesar de reunir diferentes técnicas estatísticas, o projeto possui limitaçõ
 
 6. A interpretação do CV exige cautela para variáveis cuja média está próxima de zero.
 
-7. A interface utiliza imagens externas para representar os escudos das equipes, sujeitas à disponibilidade do serviço de origem.
+7. A Silhouette descreve coesão e separação interna. Valores próximos de zero são compatíveis com sobreposição. Diferenças pequenas não comprovam superioridade estatística, e o DBSCAN avalia apenas observações que não são ruído.
 
-8. A atualização dos resultados de outliers depende da execução dos scripts de processamento; o dashboard publicado utiliza os CSVs gerados previamente.
+8. A Parte 3 dá o mesmo peso a cada equipe nas referências e na correlação. Pearson descreve associação linear. Ritmo, posses e força do adversário não entram nas sete variáveis, o que limita conclusões sobre eficiência e defesa.
+
+9. A interface utiliza imagens externas para representar os escudos das equipes, sujeitas à disponibilidade do serviço de origem.
+
+10. A atualização dos resultados de outliers depende da execução dos scripts de processamento; o dashboard publicado utiliza os CSVs gerados previamente.
 
 ---
 

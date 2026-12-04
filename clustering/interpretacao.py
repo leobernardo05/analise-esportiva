@@ -31,10 +31,11 @@ def perfis_descritivos(observacoes, perfis):
                 "referencia": medias[coluna],
                 "delta": valores[coluna],
             } for coluna in ordenados.head(3).index],
+            "maior_desvio": float(ordenados.iloc[0]) if len(valores) == len(colunas) else None,
             "intermediario": len(validos) > 1 and len(valores) == len(colunas)
             and ordenados.max() < LIMITE_INTERMEDIARIO,
             "atipico": (ordenados >= LIMITE_ATIPICO).any(),
-            "ofensivo": linha[list(OFENSIVAS)].gt(0).all(),
+            "ofensivo": len(validos) > 1 and linha[list(OFENSIVAS)].gt(1e-12).all(),
             "indicadores_defensivos": linha[["roubos_bola", "bloqueios"]].ge(
                 LIMITE_INTERMEDIARIO
             ).all(),
@@ -54,7 +55,7 @@ def perfis_descritivos(observacoes, perfis):
 
 
 def questoes_equipes(dados, perfis, grupos, silhouette):
-    """Usa uma observação por equipe, com pesos por jogo apenas na questão 4."""
+    """Usa uma observação por equipe em todas as comparações globais."""
     colunas = ["pontos", "assistencias"]
     pares = dados[colunas].dropna()
     pearson = pares.corr().at["pontos", "assistencias"]
@@ -70,9 +71,8 @@ def questoes_equipes(dados, perfis, grupos, silhouette):
     exemplos = dados.loc[acima].sort_values(
         ["pontos", "assistencias"], ascending=False
     ).head(3)
-    pesos = dados.qtd_jogos
-    pontos = (dados.pontos * pesos).sum() / pesos.sum()
-    rebotes = (dados.rebotes_totais * pesos).sum() / pesos.sum()
+    pontos = medias["pontos"]
+    rebotes = medias["rebotes_totais"]
     contrastes = dados.loc[dados.rebotes_totais.gt(rebotes) & dados.pontos.lt(pontos)]
     validos = perfis.set_index("cluster")
 
@@ -81,8 +81,16 @@ def questoes_equipes(dados, perfis, grupos, silhouette):
         grupo["equipes"] = sorted(dados.loc[dados.cluster == rotulo, "nome_time"])
         grupo["producao"] = [validos.at[rotulo, coluna] for coluna in OFENSIVAS]
 
+    comparaveis = [grupo for grupo in grupos if grupo["maior_desvio"] is not None]
+    mais_proximos = []
+    if len(comparaveis) > 1:
+        menor_desvio = min(grupo["maior_desvio"] for grupo in comparaveis)
+        mais_proximos = [grupo for grupo in comparaveis if grupo["maior_desvio"] == menor_desvio]
+
     return {
         "grupos": grupos,
+        "mais_proximos": mais_proximos,
+        "intermediarios": [grupo for grupo in grupos if grupo["intermediario"]],
         "ruido": sorted(dados.loc[dados.cluster == -1, "nome_time"]),
         "ofensivos": [grupo for grupo in grupos if grupo["ofensivo"]],
         "referencia_ofensiva": [medias[coluna] for coluna in OFENSIVAS],

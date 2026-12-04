@@ -16,6 +16,32 @@ document.querySelectorAll('[data-visualizador]').forEach((visualizador) => {
     botoes.forEach((botao, indice) => {
         botao.addEventListener('click', () => mostrar(indice));
     });
-    mostrar(0);
+    function indiceDaAncora(hash) {
+        return figuras.findIndex((figura) => '#' + figura.id === hash);
+    }
+
+    document.querySelectorAll('.link-evidencia').forEach((link) => {
+        link.addEventListener('click', (evento) => {
+            const indice = indiceDaAncora(link.hash);
+            if (indice < 0 || evento.defaultPrevented || evento.button !== 0 ||
+                evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+
+            evento.preventDefault();
+            if (window.location.hash !== link.hash) {
+                window.history.pushState(null, '', link.hash);
+            }
+            mostrar(indice);
+            botoes[indice].focus({ preventScroll: true });
+            visualizador.scrollIntoView({ block: 'start' });
+        });
+    });
+
+    window.addEventListener('hashchange', () => {
+        const indice = indiceDaAncora(window.location.hash);
+        if (indice >= 0) mostrar(indice);
+    });
+
+    const indiceInicial = indiceDaAncora(window.location.hash);
+    mostrar(indiceInicial >= 0 ? indiceInicial : 0);
     opcoes.hidden = false;
 });

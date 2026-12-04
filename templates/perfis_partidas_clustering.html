@@ -1,15 +1,47 @@
-<ul class="perfis-descritivos">
+{% macro painel_grupo(grupo, equipes=false) %}
+<details class="acordeao-grupo">
+    <summary>
+        <span class="titulo-grupo">Grupo {{ grupo.rotulo }}</span>
+        <span class="quantidade-grupo">{{ grupo.quantidade }} {{ ('equipe' if grupo.quantidade == 1 else 'equipes') if equipes else ('partida' if grupo.quantidade == 1 else 'partidas') }}</span>
+    </summary>
+    <div class="conteudo-grupo">
+        {% if grupo.intermediario %}
+        <p>As sete médias ficaram próximas da referência pelo critério de perfil intermediário.</p>
+        {% elif grupo.diferencas %}
+        {% set principal = grupo.diferencas[0] %}
+        <p>{{ principal.nome }} {% if principal.delta %}apresenta a maior diferença padronizada do grupo, {% if principal.delta > 0 %}acima{% else %}abaixo{% endif %} da média{% else %}e as demais estatísticas avaliáveis coincidem com as médias{% endif %} {{ 'das equipes' if equipes else 'da equipe' }}.</p>
+        {% endif %}
+        {% if grupo.diferencas %}
+        <dl class="indicadores-grupo">
+            {% for item in grupo.diferencas %}
+            <div>
+                <dt>{{ item.nome }}</dt>
+                <dd><strong>{{ '%.2f'|format(item.media) }}</strong> <span>por partida</span></dd>
+                <dd class="referencia-grupo">Referência {{ '%.2f'|format(item.referencia) }} · {{ '%+.2f'|format(item.delta) }} DP</dd>
+            </div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+        {% if equipes %}
+        <details class="grupo-pesquisa">
+            <summary>Composição do grupo</summary>
+            <p>{{ grupo.equipes|join(', ') }}.</p>
+        </details>
+        {% endif %}
+        <a class="link-dados-grupo" href="#dados-completos-grupos">Consultar tabela completa dos grupos</a>
+    </div>
+</details>
+{% endmacro %}
+
+{% if grupos is defined %}
+<p class="descricao">Cada grupo mostra até três estatísticas, ordenadas pela distância à média da equipe em desvios-padrão (DP). Os números dos grupos são identificadores.</p>
 {% for grupo in grupos %}
-    <li>
-        <strong>Grupo {{ grupo.rotulo }} · {{ grupo.quantidade }} partidas.</strong>
-        {% for item in grupo.diferencas %}{{ item.nome }} {{ '%.2f'|format(item.media) }} (média da equipe {{ '%.2f'|format(item.referencia) }}){% if not loop.last %}, {% else %}.{% endif %}{% endfor %}
-        {% if grupo.intermediario %}Perfil intermediário nas sete variáveis.{% endif %}
-    </li>
+    {{ painel_grupo(grupo) }}
 {% else %}
-    <li>Esta configuração não produziu grupos válidos para descrever.</li>
+    <p>Esta configuração não produziu grupos válidos para descrever.</p>
 {% endfor %}
-</ul>
 {% if grupos and not (grupos|selectattr('intermediario')|list) %}
 <p>Nenhum grupo apresentou um perfil intermediário pelo critério adotado.</p>
 {% endif %}
 <p class="descricao">O perfil intermediário exige que todas as médias do grupo fiquem a menos de 0,35 desvio-padrão das médias da equipe. Esse critério é descritivo.</p>
+{% endif %}

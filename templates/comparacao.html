@@ -23,13 +23,18 @@
 <div class="kpis"><div class="kpi"><b>{{n_partidas}}</b><small>Partidas válidas</small></div><div class="kpi"><b>{{n_grupos}}</b><small>Grupos encontrados</small></div><div class="kpi"><b>{{"%.3f"|format(silhouette) if silhouette==silhouette else "N/D"}}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{n_ruidos}}</b><small>Partidas como ruído</small></div></div>
 
 <section class="card sintese-resultados" id="sintese-comparativa">
-<h2>Síntese dos resultados</h2>
-<p>{{ sintese|first }}</p>{% if modelo == "DBSCAN" and silhouette != silhouette %}<p>DBSCAN: Silhouette N/D nesta configuração, com {{ n_grupos }} grupo(s) válido(s).</p>{% endif %}
+<h2>O que os dados revelaram?</h2>
+<h3>Separação das partidas com {{ modelo }}</h3>
+{% if silhouette == silhouette %}
+<p>{% if silhouette < 0 %}A Silhouette negativa sugere atribuições mais próximas de outro grupo, em média.{% elif silhouette < 0.25 %}Nesta configuração, a separação entre os perfis de jogo é limitada.{% else %}A Silhouette sugere alguma separação entre os perfis de jogo. Confira as estatísticas que distinguem os grupos.{% endif %}</p>
+{% else %}
+<p><strong>Silhouette N/D</strong> para {{ time }}. A avaliação exige pelo menos dois grupos válidos.</p>
+{% endif %}
+<a class="link-evidencia" href="#grafico-comparacao">Ver Silhouette entre métodos</a>
 </section>
 
 <section class="card" id="analise-critica">
-<h2>Interpretação dos grupos de partidas</h2>
-<p>Os perfis comparam as médias de cada grupo com as médias da equipe. Os números identificam os grupos.</p>
+<h2>Evidências dos grupos de partidas</h2>
 {% include "perfis_partidas_clustering.html" %}
 {% include "maiores_medias_clustering.html" %}
 </section>
@@ -37,23 +42,31 @@
 {% set parte = 2 %}
 {% include "visualizador_clustering.html" %}
 
-<section aria-labelledby="titulo-detalhes">
+<section class="card painel-aprofundamento" aria-labelledby="titulo-detalhes">
 <h2 id="titulo-detalhes">Tabelas e metodologia</h2>
-<details class="card detalhe-resultado">
-<summary>Perfil médio dos grupos</summary>
-<div class="rolagem">{{ perfis|safe }}</div>
+<details class="detalhe-resultado">
+    <summary id="dados-completos-grupos">Perfil médio dos grupos</summary>
+    <div class="conteudo-detalhe">
+        <div class="rolagem">{{ perfis|safe }}</div>
+    </div>
 </details>
-<details class="card detalhe-resultado">
-<summary>Comparação de resultados — mesma equipe</summary>
-<p class="intro">A tabela permite observar os valores de Silhouette para diferentes algoritmos e configurações. Quanto mais próximo de 1, melhor tende a ser a separação; valores próximos de zero indicam grupos sobrepostos.</p><div class="rolagem">{{resumo|safe}}</div><div class="nota"><strong>Cautela metodológica:</strong> o DBSCAN usa eps=2.7 e min_samples=5 em vez de K. O score de Silhouette do DBSCAN exclui observações rotuladas como ruído. Se houver menos de dois grupos válidos, o score fica indisponível. Por isso, não compare os escores como se fossem resultados perfeitamente equivalentes.</div>
+<details class="detalhe-resultado">
+    <summary>Comparação de resultados — mesma equipe</summary>
+    <div class="conteudo-detalhe">
+        <p class="intro">Valores de Silhouette próximos de 1 indicam maior separação e, perto de zero, sugerem sobreposição. A coluna Amostra avaliada informa quantas partidas entraram na medida.</p><div class="rolagem">{{resumo|safe}}</div><div class="nota"><strong>Cautela metodológica:</strong> o DBSCAN usa eps=2.7 e min_samples=5 em vez de K. O score de Silhouette do DBSCAN exclui observações rotuladas como ruído. Se houver menos de dois grupos válidos, o score fica indisponível. Por isso, não compare os escores como se fossem resultados perfeitamente equivalentes.</div>
+    </div>
 </details>
-<details class="card detalhe-resultado">
-<summary>Síntese comparativa completa</summary>
-{% for conclusao in sintese[1:] %}<p>{{ conclusao }}</p>{% endfor %}
+<details class="detalhe-resultado">
+    <summary>Síntese comparativa completa</summary>
+    <div class="conteudo-detalhe">
+        {% for conclusao in sintese %}<p>{{ conclusao }}</p>{% endfor %}
+    </div>
 </details>
-<details class="card detalhe-resultado">
-<summary>Entenda o algoritmo: {{modelo}}</summary>
-<p><strong>Como funciona:</strong> {{teoria.ideia}}</p><p><strong>Parâmetros:</strong> {{teoria.parametros}}</p><p><strong>Fundamento matemático:</strong> {{teoria.matematica}}</p>
+<details class="detalhe-resultado">
+    <summary>Entenda o algoritmo: {{modelo}}</summary>
+    <div class="conteudo-detalhe">
+        <p><strong>Como funciona:</strong> {{teoria.ideia}}</p><p><strong>Parâmetros:</strong> {{teoria.parametros}}</p><p><strong>Fundamento matemático:</strong> {{teoria.matematica}}</p>
+    </div>
 </details>
 </section>
 

@@ -24,20 +24,19 @@
         <div><dt>Variável selecionada</dt><dd>{{ variaveis[variavel] }}</dd></div>
     </dl>
     <p class="descricao">O agrupamento usa sete estatísticas padronizadas simultaneamente. A variável selecionada altera o boxplot e o histograma{% if equipes_view %}, além da média mensal{% endif %}, sem recalcular os grupos.</p>
-    <p class="descricao">{% if parte != 3 %}A equipe define quais partidas entram na análise. {% endif %}{% if parte == 1 %}K seleciona o agrupamento exibido.{% else %}O algoritmo e, quando aplicável, K selecionam o agrupamento exibido.{% endif %}</p>
     <div class="opcoes-graficos" role="group" aria-label="Escolher gráfico" hidden>
         {% for chave, titulo, nota in opcoes %}
         <button type="button" aria-controls="grafico-{{ chave }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ titulo }}</button>
         {% endfor %}
     </div>
     {% for chave, titulo, nota in opcoes %}
-    <figure id="grafico-{{ chave }}" class="figura-cluster">
+    <figure id="grafico-{{ chave }}" class="figura-cluster" tabindex="-1">
         <figcaption>
             <h3>{{ titulo }}</h3>
             <p>{{ nota }}</p>
         </figcaption>
         <div class="imagem-cluster">
-            <img src="data:image/png;base64,{{ graficos[chave] }}" alt="{{ titulo }}. {{ nota }}" loading="{{ 'eager' if loop.first else 'lazy' }}">
+            <img src="data:image/png;base64,{{ graficos[chave] }}" alt="Gráfico de {{ titulo|lower }}" loading="{{ 'eager' if loop.first else 'lazy' }}">
         </div>
     </figure>
     {% endfor %}
