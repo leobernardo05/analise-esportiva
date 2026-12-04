@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#182536">
     <title>{% block title %}NBA Analytics | Game Insights{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     <!-- O checkbox controla o menu mobile apenas com CSS. -->
@@ -21,21 +22,64 @@
             </div>
         </div>
         <p class="menu-legenda">PAINEL DE AN&#193;LISE</p>
-        <nav class="sidebar-nav" aria-label="Se&#231;&#245;es do relat&#243;rio">
-            <a href="#visao-geral"><span class="menu-icone" aria-hidden="true">&#9707;</span> Vis&#227;o geral</a>
-            <a href="#qualidade"><span class="menu-icone" aria-hidden="true">&#10003;</span> Qualidade</a>
-            <a href="#dicionario"><span class="menu-icone" aria-hidden="true">&#9635;</span> Dicion&#225;rio</a>
-            <a href="#estatisticas"><span class="menu-icone" aria-hidden="true">&#9636;</span> Estat&#237;sticas</a>
-            <a href="#distribuicao"><span class="menu-icone" aria-hidden="true">&#9637;</span> Distribui&#231;&#227;o</a>
-            <a href="#comparacao"><span class="menu-icone" aria-hidden="true">&#8801;</span> Compara&#231;&#227;o</a>
-            <a href="#matrizes"><span class="menu-icone" aria-hidden="true">&#8862;</span> Matrizes CV / IQR</a>
-            <a href="#outliers"><span class="menu-icone" aria-hidden="true">&#9678;</span> Outliers</a>
-            <a href="#insights"><span class="menu-icone" aria-hidden="true">&#9733;</span> Destaques da an&#225;lise</a>
-            <a href="#sintese"><span class="menu-icone" aria-hidden="true">&#9998;</span> S&#237;ntese</a>
-            <a href="/clustering"><span class="menu-icone" aria-hidden="true">&#9679;</span>Projeto 2 · K-Means</a>
-            <a href="/clustering/comparar"><span class="menu-icone" aria-hidden="true">&#9678;</span>Projeto 2 · Comparação</a>
-                    <a href="/clustering/equipes"><span class="menu-icone" aria-hidden="true">&#9678;</span>Projeto 2 · Equipes</a>
-        </nav>
+        
+<nav class="sidebar-nav" id="navegacao-unificada"
+     aria-label="Navegacao dos projetos">
+
+    <details class="nav-projeto"
+        {% if request.path == '/' %}open{% endif %}>
+        <summary>
+            <span class="nav-numero">01</span>
+            <span class="nav-identidade">
+                <strong>Analise exploratoria</strong>
+                <small>Estatistica descritiva</small>
+            </span>
+        </summary>
+
+        <div class="nav-subitens">
+            <a href="/#visao-geral">Visao geral</a>
+            <a href="/#qualidade">Qualidade dos dados</a>
+            <a href="/#dicionario">Dicionario de variaveis</a>
+            <a href="/#estatisticas">Estatisticas</a>
+            <a href="/#distribuicao">Distribuicoes</a>
+            <a href="/#comparacao">Comparacao</a>
+            <a href="/#matrizes">CV e IQR</a>
+            <a href="/#outliers">Deteccao de outliers</a>
+            <a href="/#insights">Destaques da analise</a>
+            <a href="/#sintese">Sintese dos resultados</a>
+        </div>
+    </details>
+
+    <details class="nav-projeto"
+        {% if request.path.startswith('/clustering') %}open{% endif %}>
+        <summary>
+            <span class="nav-numero">02</span>
+            <span class="nav-identidade">
+                <strong>Clustering</strong>
+                <small>Aprendizado nao supervisionado</small>
+            </span>
+        </summary>
+
+        <div class="nav-subitens">
+            <a href="/clustering"
+               class="{% if request.path == '/clustering' %}is-active{% endif %}">
+               K-Means
+            </a>
+
+            <a href="/clustering/comparar"
+               class="{% if request.path == '/clustering/comparar' %}is-active{% endif %}">
+               Comparacao de algoritmos
+            </a>
+
+            <a href="/clustering/equipes"
+               class="{% if request.path == '/clustering/equipes' %}is-active{% endif %}">
+               Perfis das equipes
+            </a>
+        </div>
+    </details>
+
+</nav>
+
         <div class="sidebar-rodape">
             <div class="quadra-decorativa" aria-hidden="true"></div>
             <span>UFAPE &#183; Ci&#234;ncia de Dados</span>
@@ -49,10 +93,24 @@
                 <label for="menu-mobile" class="botao-menu" title="Abrir ou fechar menu" aria-label="Abrir ou fechar menu">
                     <span></span><span></span><span></span>
                 </label>
-                <div class="topbar-titulo">
-                    <strong>NBA Analytics</strong>
-                    <span>Game Insights <b>&#8226;</b> An&#225;lise de desempenho da NBA</span>
-                </div>
+                
+<div class="topbar-titulo">
+    <strong>NBA Analytics</strong>
+    <span>
+    {% if request.path == '/' %}
+        Projeto 1 &bull; Analise exploratoria
+    {% elif request.path == '/clustering' %}
+        Projeto 2 &bull; K-Means
+    {% elif request.path == '/clustering/comparar' %}
+        Projeto 2 &bull; Comparacao de algoritmos
+    {% elif request.path == '/clustering/equipes' %}
+        Projeto 2 &bull; Perfis das equipes
+    {% else %}
+        Game Insights
+    {% endif %}
+    </span>
+</div>
+
             </div>
             <div class="topbar-selo">Laborat&#243;rio de Ci&#234;ncia de Dados <span>2026.2</span></div>
         </header>

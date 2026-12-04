@@ -1,0 +1,236 @@
+
+.cluster-page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    color: var(--texto);
+}
+
+.cluster-page .cluster-cabecalho {
+    margin-bottom: 24px;
+    padding: 28px;
+    border-radius: 16px;
+    background: var(--papel);
+    border: 1px solid var(--borda);
+}
+
+.cluster-page .cluster-etapa {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--destaque);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.cluster-page .cluster-cabecalho h1 {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.2;
+}
+
+.cluster-page .cluster-cabecalho p {
+    margin: 0;
+    color: var(--secundario);
+    font-size: 14px;
+}
+
+.cluster-page h2 {
+    font-size: 21px;
+    margin: 27px 0 14px;
+}
+
+.cluster-page h3 {
+    font-size: 16px;
+    margin: 14px 0;
+}
+
+.cluster-page .intro {
+    color: var(--secundario);
+    line-height: 1.7;
+    margin: 14px 0 20px;
+}
+
+.cluster-page .painel,
+.cluster-page .filtros,
+.cluster-page .card {
+    background: var(--papel);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 22px;
+    margin: 16px 0;
+    box-shadow: var(--sombra);
+}
+
+.cluster-page .painel,
+.cluster-page .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+}
+
+.cluster-page .painel label,
+.cluster-page .filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 165px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cluster-page select {
+    width: 100%;
+    min-width: 0;
+    background: white;
+    padding: 10px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+}
+
+.cluster-page button {
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--destaque);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cluster-page button:hover {
+    background: var(--destaque-hover);
+}
+
+.cluster-page .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.cluster-page .kpi {
+    background: var(--papel);
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.cluster-page .kpi b {
+    display: block;
+    color: var(--sidebar);
+    font-size: 26px;
+    line-height: 1.3;
+}
+
+.cluster-page .kpi small {
+    color: var(--secundario);
+    display: block;
+    margin-top: 7px;
+}
+
+.cluster-page .graficos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.cluster-page .graficos .card {
+    margin: 0;
+    min-width: 0;
+}
+
+.cluster-page .graficos img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.cluster-page .rolagem {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.cluster-page .tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.cluster-page .tabela th,
+.cluster-page .tabela td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--borda);
+    text-align: right;
+}
+
+.cluster-page .tabela th:first-child,
+.cluster-page .tabela td:first-child {
+    text-align: left;
+}
+
+.cluster-page .tabela th {
+    background: var(--papel-suave);
+}
+
+.cluster-page .nota {
+    background: var(--destaque-suave);
+    border-left: 4px solid var(--destaque);
+    border-radius: 6px;
+    padding: 15px 18px;
+    margin: 18px 0;
+    line-height: 1.65;
+}
+
+.cluster-page .erro {
+    padding: 18px;
+    background: #FFF0E8;
+    border: 1px solid #E9A190;
+    border-radius: 12px;
+}
+
+.cluster-page li {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.cluster-page .cluster-graficos {
+    margin-top: 24px;
+}
+
+.cluster-page .cluster-graficos summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 17px 20px;
+    background: var(--papel);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.cluster-page .cluster-graficos[open] summary {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+    .cluster-page .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cluster-page .graficos {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .cluster-page .cluster-cabecalho,
+    .cluster-page .card {
+        padding: 16px;
+    }
+    .cluster-page .kpis {
+        gap: 9px;
+    }
+    .cluster-page .kpi {
+        padding: 13px;
+    }
+}

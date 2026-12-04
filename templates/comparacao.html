@@ -1,20 +1,16 @@
-<!doctype html>
-<html lang="pt-br">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA Analytics | Projeto 2 — Comparação de algoritmos</title>
-<style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#182a41;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}
-header{background:#102743;color:white;padding:20px max(5%,calc((100% - 1200px)/2))}header a{color:#a7ddff;text-decoration:none;font-size:14px}header h1{margin:12px 0 5px;font-size:25px}
-main{max-width:1200px;margin:26px auto;padding:0 20px}.intro{color:#41556f;line-height:1.65}.painel,.card{background:white;border:1px solid #e1e8f1;box-shadow:0 3px 15px #18304908;border-radius:13px;padding:22px;margin:16px 0}
-.painel{display:flex;gap:15px;flex-wrap:wrap;align-items:end}.painel label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650;color:#41556f}
-select,button{border-radius:8px;border:1px solid #bfcddd;padding:10px 12px;font-size:15px;background:white;min-width:150px}button{background:#175db0;border-color:#175db0;color:white;cursor:pointer}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.kpi{padding:19px;background:white;border:1px solid #e1e8f1;border-radius:12px}.kpi b{font-size:23px;color:#1554a2}.kpi small{display:block;color:#61738d;margin-top:7px}
-.graficos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.graficos .card{margin:0}.graficos img{max-width:100%;width:100%;height:auto}.graficos h3{font-size:16px;margin:0 0 10px}.tabela{border-collapse:collapse;min-width:750px;width:100%;font-size:13px}.tabela th,.tabela td{border-bottom:1px solid #e5ebf3;padding:9px 10px;text-align:right}.tabela th:first-child,.tabela td:first-child{text-align:left}.tabela th{background:#eaf2fc}.rolagem{overflow-x:auto}.nota{border-left:4px solid #4477bf;background:#edf4ff;padding:13px 16px;line-height:1.6;margin:15px 0}.erro{background:#fff0eb;border:1px solid #ffc6b5;border-radius:9px;padding:19px}.links{display:flex;gap:24px;flex-wrap:wrap}.links a{color:#b5ddff}h2{font-size:20px}li{margin:8px 0;line-height:1.5}footer{text-align:center;color:#657992;padding:28px}
-@media(max-width:850px){.graficos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.painel>*{flex:1}}
-</style></head><body>
-<header><div class="links"><a href="/">← Projeto 1</a><a href="/clustering">K-Means — Parte 1</a></div><h1>Projeto 2 · Parte 2 — Comparação de algoritmos</h1><div>Hierárquico · DBSCAN · GMM · Espectral · K-Means</div></header>
-<main>
+{% extends "base.html" %}
+{% block title %}Comparacao de algoritmos | NBA Analytics{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/clustering.css') }}">
+{% endblock %}
+{% block content %}
+<div class="cluster-page">
+<header class="cluster-cabecalho">
+<span class="cluster-etapa">Projeto 2 / Parte 2</span>
+<h1>Comparacao de algoritmos</h1>
+<p>Comparacao entre cinco metodos de clustering.</p>
+</header>
+
 {% if erro %}<div class="erro">{{erro}}</div>{% else %}
 <p class="intro">Cada algoritmo agrupa as <strong>partidas de uma equipe</strong> considerando simultaneamente sete estatísticas padronizadas. A diferença é o critério usado para formar os grupos: centroide, hierarquia, densidade, probabilidade ou grafo de proximidade.</p>
 <form method="get" action="/clustering/comparar" class="painel">
@@ -24,14 +20,26 @@ select,button{border-radius:8px;border:1px solid #bfcddd;padding:10px 12px;font-
 <label>Variável<select name="variavel">{% for codigo,nome in variaveis.items() %}<option value="{{codigo}}" {% if codigo==variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
 <button type="submit">Analisar</button>
 </form>
+
+<section class="card" id="sintese-comparativa">
+<h2>O que a comparacao dos algoritmos revela?</h2>
+<p class="intro">
+Analise das configuracoes avaliadas, considerando
+a qualidade da separacao e as limitacoes metodologicas.
+</p>
+{% for conclusao in sintese %}
+<p>{{ conclusao }}</p>
+{% endfor %}
+</section>
 <div class="kpis"><div class="kpi"><b>{{n_partidas}}</b><small>Partidas válidas</small></div><div class="kpi"><b>{{n_grupos}}</b><small>Grupos encontrados</small></div><div class="kpi"><b>{{"%.3f"|format(silhouette) if silhouette==silhouette else "N/D"}}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{n_ruidos}}</b><small>Partidas como ruído</small></div></div>
 <section class="card"><h2>1. Interpretação dos grupos</h2><p class="intro">As médias estão nas unidades originais por partida, embora os algoritmos sejam executados na matriz padronizada. Os números dos grupos são identificadores, não classificações de qualidade.</p><div class="rolagem">{{perfis|safe}}</div><ul>{% for d in destaques %}<li>{{d}}</li>{% endfor %}</ul></section>
-<h2>2. Gráficos do modelo selecionado</h2><div class="graficos">
+<h2>2. Gráficos do modelo selecionado</h2><details class="cluster-graficos"><summary>Explorar os graficos da analise</summary><div class="graficos">
 {% for nome,titulo in [('scatter','Dispersão (pontos e assistências)'),('boxplot','Boxplot por cluster'),('radar','Radar dos perfis'),('histograma','Histograma'),('temporal','Evolução por mês'),('contagem','Quantidade por grupo'),('comparacao','Comparação dos algoritmos')] %}
 <article class="card"><h3>{{titulo}}</h3><img alt="{{titulo}}" src="data:image/png;base64,{{graficos[nome]}}"></article>
 {% endfor %}
-</div>
+</div></details>
 <section class="card"><h2>3. Comparação de resultados — mesma equipe</h2><p class="intro">A tabela permite observar os valores de Silhouette para diferentes algoritmos e configurações. Quanto mais próximo de 1, melhor tende a ser a separação; valores próximos de zero indicam grupos sobrepostos.</p><div class="rolagem">{{resumo|safe}}</div><div class="nota"><strong>Cautela metodológica:</strong> o DBSCAN usa eps=2.7 e min_samples=5 em vez de K. O score de Silhouette do DBSCAN exclui observações rotuladas como ruído. Se houver menos de dois grupos válidos, o score fica indisponível. Por isso, não compare os escores como se fossem resultados perfeitamente equivalentes.</div></section>
 <section class="card"><h2>4. Entenda o algoritmo: {{modelo}}</h2><p><strong>Como funciona:</strong> {{teoria.ideia}}</p><p><strong>Parâmetros:</strong> {{teoria.parametros}}</p><p><strong>Fundamento matemático:</strong> {{teoria.matematica}}</p><div class="nota">Os agrupamentos são obtidos em sete dimensões; o scatter representa apenas uma projeção em duas. O radar usa normalização apenas para visualização. O gráfico temporal apresenta a frequência mensal de partidas de cada grupo na temporada mais recente disponível, não a evolução numérica da pontuação.</div></section>
-{% endif %}</main><footer>NBA Analytics — Game Insights · UFAPE · Projeto 2 / Parte 2</footer>
-</body></html>
+{% endif %}
+</div>
+{% endblock %}

@@ -101,6 +101,7 @@ def pagina_comparativa():
     if atr.empty or perf.empty or met.empty:
         return render_template("comparacao.html", erro="Resultados ausentes para esses filtros."), 503
 
+    sintese = sintetizar_comparacao(resumo, modelo, k)
     graficos = desenhar(atr, perf, variavel, resumo)
     quadro = perf[["cluster", "qtd_partidas", *VARIAVEIS]].copy()
     quadro["cluster"] = quadro["cluster"].map(lambda x: "Ruído" if x == -1 else f"Grupo {int(x)}")
@@ -126,6 +127,115 @@ def pagina_comparativa():
                            modelo=modelo, metodos=METODOS, k=k_escolhido, variavel=variavel,
                            variaveis=VARIAVEIS, perfis=quadro.to_html(index=False, classes="tabela", border=0),
                            resumo=resumo.to_html(index=False, classes="tabela", border=0),
-                           graficos=graficos, teoria=TEORIA[modelo], destaques=destaques,
+                           graficos=graficos, sintese=sintese, teoria=TEORIA[modelo], destaques=destaques,
                            n_partidas=len(atr), n_grupos=int(met.iloc[0].grupos),
                            n_ruidos=int(met.iloc[0].ruido), silhouette=silhouette)
+
+
+
+def sintetizar_comparacao(metricas, modelo, k):
+    """Compara configuracoes validas sem inferir superioridade estatistica."""
+    tabela = metricas.copy()
+
+    for coluna in ("silhouette", "grupos", "ruido", "k"):
+        tabela[coluna] = pd.to_numeric(tabela[coluna], errors="coerce")
+
+    validas = tabela.loc[
+        tabela["silhouette"].notna()
+        & (tabela["grupos"] >= 2)
+    ].sort_values("silhouette", ascending=False)
+
+    if validas.empty:
+        return [
+            "Nenhuma configuracao apresentou dois grupos validos "
+            "e Silhouette calculavel.",
+            "Nao e possivel escolher uma configuracao por essa metrica."
+        ]
+
+    melhor = validas.iloc[0]
+    nome = str(melhor["modelo"])
+    valor = float(melhor["silhouette"])
+    config = str(melhor["configuracao"])
+
+    textos = [
+        f"Maior Silhouette observado: {nome}, {config}, "
+        f"com {valor:.4f}. Esse resultado identifica a maior "
+        "pontuacao entre as configuracoes avaliadas, nao "
+        "comprova superioridade estatistica."
+    ]
+
+    if len(validas) > 1:
+        segunda = validas.iloc[1]
+        diferenca = valor - float(segunda["silhouette"])
+        textos.append(
+            f"A segunda configuracao foi {segunda['modelo']}, "
+            f"{segunda['configuracao']}, com "
+            f"{float(segunda['silhouette']):.4f}. "
+            f"A diferenca entre as duas pontuacoes foi "
+            f"{diferenca:.4f}. "
+            + (
+                "A proximidade recomenda cautela ao apontar "
+                "um unico metodo preferencial."
+                if diferenca < 0.02 else
+                "A diferenca favorece a primeira configuracao "
+                "nessa metrica, mas exige avaliacao de estabilidade "
+                "e interpretabilidade."
+            )
+        )
+
+    atual = tabela.loc[
+        (tabela["modelo"] == modelo) & (tabela["k"] == k)
+    ]
+
+    if not atual.empty:
+        linha = atual.iloc[0]
+        pontuacao = linha["silhouette"]
+
+        if pd.notna(pontuacao):
+            textos.append(
+                f"Configuracao selecionada: {modelo}, "
+                f"{linha['configuracao']}, "
+                f"Silhouette {float(pontuacao):.4f}. "
+                f"Diferenca para o maior valor: "
+                f"{valor - float(pontuacao):.4f}."
+            )
+        else:
+            textos.append(
+                f"Configuracao selecionada: {modelo}. "
+                "Silhouette indisponivel porque nao existe "
+                "uma separacao valida em pelo menos dois grupos."
+            )
+
+    dbscan = tabela.loc[tabela["modelo"] == "DBSCAN"]
+    if not dbscan.empty:
+        db = dbscan.iloc[0]
+        n_grupos = int(db["grupos"]) if pd.notna(db["grupos"]) else 0
+        ruido = int(db["ruido"]) if pd.notna(db["ruido"]) else 0
+
+        if n_grupos < 2:
+            textos.append(
+                f"DBSCAN identificou {n_grupos} grupo(s) e "
+                f"{ruido} observacao(oes) como ruido. "
+                "Essa configuracao nao permite avaliar "
+                "a separacao entre multiplos clusters."
+            )
+        else:
+            textos.append(
+                f"DBSCAN identificou {n_grupos} grupos e "
+                f"{ruido} observacoes como ruido. "
+                "Seu Silhouette desconsidera as observacoes "
+                "classificadas como ruido, quando aplicavel; "
+                "isso limita comparacoes diretas."
+            )
+
+    textos.append(
+        "Silhouette mede coesao e separacao no espaco das sete "
+        "variaveis padronizadas. Ele nao avalia diretamente "
+        "qualidade esportiva, capacidade preditiva ou causalidade. "
+        "A escolha final tambem requer perfis interpretaveis "
+        "e exame da estabilidade dos agrupamentos."
+    )
+
+    return textos
+
+

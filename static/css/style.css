@@ -53,7 +53,7 @@ button, select { cursor: pointer; }
     color: #D6DEE9; font-weight: 600; transition: background .15s ease, color .15s ease;
 }
 .sidebar-nav a:hover, .sidebar-nav a:focus-visible { background: var(--sidebar-hover); color: white; }
-.sidebar-nav a[href="#visao-geral"] { background: var(--destaque); color: white; }
+.sidebar-nav a.is-active { background: var(--destaque); color: white; }
 .menu-icone { width: 21px; text-align: center; font-size: 19px; line-height: 1; font-weight: 500; flex-shrink: 0; }
 .sidebar-rodape { margin-top: auto; padding: 22px 12px 5px; color: #C4CBD5; display: grid; gap: 1px; font-size: 12px; }
 .sidebar-rodape small { color: #8D9CB0; font-size: 11px; }
@@ -280,3 +280,93 @@ section[id] { scroll-margin-top: var(--altura-topbar-navegacao) !important; }
     html { scroll-behavior: auto !important; }
 }
 /* FIM AJUSTE_NBA_NAVEGACAO_2026 */
+
+
+/* Navegacao unificada dos dois projetos */
+.nav-projeto {
+    border: 1px solid #34475B;
+    border-radius: 12px;
+    margin: 6px 0 10px;
+    overflow: hidden;
+}
+
+.nav-projeto summary {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 10px;
+    cursor: pointer;
+    list-style: none;
+    color: #EDF2F8;
+}
+
+.nav-projeto summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-projeto summary:hover {
+    background: #27384B;
+}
+
+.nav-projeto summary:focus-visible {
+    outline: 2px solid #D95336;
+    outline-offset: -2px;
+}
+
+.nav-projeto[open] > summary {
+    background: #27384B;
+}
+
+.nav-numero {
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #354B63;
+    color: #F6A18D;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.nav-identidade {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nav-identidade strong {
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.nav-identidade small {
+    color: #AAB9CA;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.nav-subitens {
+    display: grid;
+    gap: 3px;
+    padding: 6px;
+}
+
+.sidebar-nav .nav-subitens a {
+    font-size: 12px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    font-weight: 500;
+}
+
+.sidebar-nav .nav-subitens a.is-active {
+    color: #FFFFFF;
+    background: #D95336;
+    font-weight: 750;
+}
+
+.nav-projeto[open] .nav-numero {
+    background: #D95336;
+    color: #FFFFFF;
+}

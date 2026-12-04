@@ -14,7 +14,7 @@ import pandas as pd
 from flask import Blueprint, render_template, request
 
 from .visualizacoes import VARIAVEIS
-from .comparacao import TEORIA
+from .comparacao import TEORIA, sintetizar_comparacao
 
 bp_equipes = Blueprint('equipes_clustering', __name__)
 RAIZ = Path(__file__).resolve().parents[1]
@@ -138,6 +138,102 @@ def graficos_equipes(a, p, m, var, partidas):
     return saida
 
 
+
+def analisar_perfis_equipes(dados, silhouette):
+    """Descreve grupos usando desvios relativos a media das equipes."""
+    colunas = list(VARIAVEIS)
+    medias = dados[colunas].mean()
+    desvios = dados[colunas].std(ddof=0).replace(0, np.nan)
+
+    grupos = []
+    for cluster, parte in dados.groupby('cluster', sort=True):
+        nomes = sorted(parte['nome_time'].astype(str).tolist())
+
+        if int(cluster) == -1:
+            grupos.append({
+                'nome': 'Ruido do DBSCAN',
+                'equipes': ', '.join(nomes),
+                'descricao': (
+                    'Estas equipes nao foram associadas a uma regiao '
+                    'de densidade suficiente nos parametros selecionados.'
+                ),
+            })
+            continue
+
+        media_grupo = parte[colunas].mean()
+        diferencas = ((media_grupo - medias) / desvios).dropna()
+        destaques = diferencas[
+            diferencas.abs() >= 0.35
+        ].sort_values(key=lambda serie: serie.abs(), ascending=False)
+
+        descricoes = []
+        for variavel, valor in destaques.head(3).items():
+            direcao = 'acima' if valor > 0 else 'abaixo'
+            descricoes.append(
+                f"{VARIAVEIS[variavel]}: "
+                f"{media_grupo[variavel]:.2f}, "
+                f"{direcao} da media geral "
+                f"({medias[variavel]:.2f}; "
+                f"diferenca de {abs(valor):.2f} desvios-padrao)"
+            )
+
+        if descricoes:
+            descricao = '; '.join(descricoes) + '.'
+        else:
+            descricao = (
+                'O grupo nao apresenta diferencas de pelo menos '
+                '0,35 desvio-padrao nas sete variaveis.'
+            )
+
+        grupos.append({
+            'nome': f'Grupo {int(cluster)} ({len(parte)} equipes)',
+            'equipes': ', '.join(nomes),
+            'descricao': descricao,
+        })
+
+    if not np.isfinite(silhouette):
+        avaliacao = (
+            'Silhouette indisponivel: nao ha dois grupos validos '
+            'para avaliar a separacao nesta configuracao.'
+        )
+    elif silhouette < 0:
+        avaliacao = (
+            f'Silhouette = {silhouette:.3f}. A separacao e '
+            'problem?tica segundo esta metrica.'
+        )
+    elif silhouette < 0.25:
+        avaliacao = (
+            f'Silhouette = {silhouette:.3f}. Os agrupamentos '
+            'apresentam separacao limitada e possivel sobreposicao.'
+        )
+    elif silhouette < 0.50:
+        avaliacao = (
+            f'Silhouette = {silhouette:.3f}. Existe alguma '
+            'estrutura de agrupamento, mas a separacao e moderada.'
+        )
+    else:
+        avaliacao = (
+            f'Silhouette = {silhouette:.3f}. Ha indicios '
+            'de separacao mais clara entre os grupos.'
+        )
+
+    observacoes = [
+        avaliacao,
+        (
+            'As diferencas sao descritivas e padronizadas em '
+            'relacao a variabilidade entre equipes. O limite '
+            'de 0,35 desvio-padrao e uma regra exploratoria, '
+            'nao um teste de significancia estatistica.'
+        ),
+        (
+            'Os grupos nao representam rankings, causalidade '
+            'ou probabilidade de vitoria. Faltas elevadas '
+            'tambem nao significam necessariamente desempenho melhor.'
+        ),
+    ]
+    return grupos, observacoes
+
+
 @bp_equipes.route('/clustering/equipes')
 def pagina_equipes():
     caminhos = [DIR / x for x in ('equipes_atribuicoes.csv','equipes_perfis.csv','equipes_metricas.csv')]
@@ -175,6 +271,7 @@ def pagina_equipes():
                                                'grupos':'Grupos','ruido':'Ruídos',
                                                'silhouette':'Silhouette','equipes_avaliadas':'Equipes avaliadas'}).round(3)
         sil = float(met_sel.iloc[0].silhouette)
+        sintese = sintetizar_comparacao(met, modelo, usar_k)
         destaques = []
         relevantes = p.loc[p.cluster != -1]
         for c, titulo in (('pontos','pontos'),('assistencias','assistências'),('rebotes_totais','rebotes'),
@@ -182,6 +279,7 @@ def pagina_equipes():
             if not relevantes.empty:
                 melhor = relevantes.loc[relevantes[c].idxmax()]
                 destaques.append(f'Maior média de {titulo}: {rotulo(melhor.cluster)} — {melhor[c]:.2f} por partida.')
+        analise_grupos, resumo_critico = analisar_perfis_equipes(a, sil)
         return render_template('equipes.html', erro=None, metodos=MODELOS, modelo=modelo, k=k,
                                variavel=var, variaveis=VARIAVEIS,
                                sil=sil, n_equipes=len(a), n_grupos=int(met_sel.iloc[0].grupos),
@@ -191,6 +289,7 @@ def pagina_equipes():
                                tabelas={'equipes':quadro.to_html(index=False,classes='tabela',border=0),
                                         'perfis':perfil.to_html(index=False,classes='tabela',border=0),
                                         'comparacao':comparacao.to_html(index=False,classes='tabela',border=0)},
-                               graficos=graficos,destaques=destaques,teoria=TEORIA[modelo])
+                               analise_grupos=analise_grupos, resumo_critico=resumo_critico,
+                               graficos=graficos,destaques=destaques,sintese=sintese,teoria=TEORIA[modelo])
     except (OSError, ValueError, KeyError, TypeError) as e:
         return render_template('equipes.html', erro=str(e)), 503
