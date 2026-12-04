@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}K-Means | NBA Analytics{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/clustering.css') }}">
+{% endblock %}
+{% block content %}
+<div class="cluster-page">
+<header class="cluster-cabecalho">
+<span class="cluster-etapa">Projeto 2 / Parte 1</span>
+<h1>K-Means</h1>
+<p>Como o K-Means agrupa as partidas de uma equipe?</p>
+</header>
+
+{% if erro %}<div class="erro">{{ erro }}</div>{% else %}
+<form class="painel" method="get" action="/clustering">
+{% include "seletor_equipe.html" %}
+<label>Quantidade de grupos (K)<select name="k">{% for valor in [2,3,4] %}<option value="{{valor}}" {% if valor == k %}selected{% endif %}>K = {{valor}}</option>{% endfor %}</select></label>
+<label>Variável para gráficos<select name="variavel">{% for codigo,nome in variaveis.items() %}<option value="{{codigo}}" {% if codigo == variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
+<button type="submit">Analisar</button>
+</form>
+
+<div class="kpis"><div class="kpi"><b>{{n_jogos}}</b><small>Partidas válidas da equipe</small></div><div class="kpi"><b>{{k}}</b><small>Clusters escolhidos</small></div><div class="kpi"><b>{{"%.3f"|format(silhouette)}}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{"%.2f"|format(inercia)}}</b><small>Inércia</small></div></div>
+
+<section class="card sintese-resultados" id="sintese-comparativa">
+<h2>O que os dados revelaram?</h2>
+<h3>Separação entre os valores de K</h3>
+{% if melhork is not none %}
+<p>Para {{ time }}, K = {{ melhork }} teve a maior Silhouette (<strong>{{ "%.4f"|format(melhor_silhouette) }}</strong>), com {{ tamanhos_sugeridos|join(", ") }} partidas por grupo. {% if k != melhork %}O K selecionado obteve {{ "%.4f"|format(silhouette) }}.{% endif %}</p>
+<p class="descricao">A métrica ajuda a escolher uma divisão inicial. Os perfis mostram se ela distingue padrões de jogo que fazem sentido para a equipe.</p>
+{% else %}
+<p>A Silhouette está indisponível para comparar as configurações desta equipe.</p>
+{% endif %}
+<a class="link-evidencia" href="#grafico-comparacao">Ver comparação de K</a>
+</section>
+
+<section class="card" id="analise-critica">
+<h2>Evidências dos grupos de partidas</h2>
+{% include "perfis_partidas_clustering.html" %}
+{% include "maiores_medias_clustering.html" %}
+</section>
+
+{% set parte = 1 %}
+{% include "visualizador_clustering.html" %}
+
+<section class="card painel-aprofundamento" aria-labelledby="titulo-detalhes">
+<h2 id="titulo-detalhes">Tabelas e metodologia</h2>
+<details class="detalhe-resultado">
+    <summary id="dados-completos-grupos">Perfil médio dos grupos</summary>
+    <div class="conteudo-detalhe">
+        <div class="rolagem">{{ perfis|safe }}</div>
+    </div>
+</details>
+<details class="detalhe-resultado">
+    <summary>Avaliação: K = 2, 3 ou 4?</summary>
+    <div class="conteudo-detalhe">
+        <div class="rolagem">{{metricas|safe}}</div><p class="intro">A Silhouette varia de −1 a 1. Valores maiores indicam grupos mais compactos e separados. Valores próximos de zero sugerem sobreposição, e valores negativos podem indicar atribuições inadequadas. Compare K apenas para a mesma equipe e preparação dos dados. A inércia tende a cair à medida que K aumenta e, isoladamente, não basta para escolher K.</p>
+    </div>
+</details>
+<details class="detalhe-resultado">
+    <summary>Teoria do algoritmo</summary>
+    <div class="conteudo-detalhe">
+        <p><b>Centroide:</b> vetor das médias das sete variáveis padronizadas de cada grupo. <b>Distância euclidiana:</b> distância geométrica entre vetores. <b>Atribuição e atualização:</b> cada partida é atribuída ao centroide mais próximo. Depois, o centroide é recalculado como a média das partidas atribuídas. O ciclo converge quando as mudanças ficam abaixo do critério de parada, sujeito ao limite de iterações.</p>
+        <p><b>Parâmetros:</b> <code>n_clusters</code> = 2, 3 ou 4; <code>init='k-means++'</code> melhora a escolha inicial dos centroides; <code>n_init=10</code> executa dez inicializações; <code>random_state=42</code> permite reproduzir os resultados. Centroides iniciais diferentes podem levar a soluções locais distintas. Entre as inicializações, o modelo mantém a de menor inércia.</p>
+        <p><b>Função de custo:</b> minimizar a soma dos quadrados das distâncias entre cada partida e o centroide do grupo a que pertence (inércia). O K-Means não utiliza resultados de vitória/derrota como rótulos de treinamento.</p>
+    </div>
+</details>
+</section>
+
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% set equipes_view = parte == 3 %}
+{% set unidade = 'equipes' if equipes_view else 'partidas' %}
+{% set temporal = 'evolucao' if parte == 1 else 'temporal' %}
+{% set contagem = 'contagem' if parte == 2 else 'barras' %}
+{% set temporal_titulo = 'Média mensal' if equipes_view else 'Frequência mensal' %}
+{% set temporal_nota = 'Mostra a média mensal da variável selecionada nas partidas da temporada mais recente disponível. Cada equipe mantém o grupo definido com os dados de todo o período.' if equipes_view else 'Conta as partidas de cada grupo por mês na temporada mais recente disponível. A contagem independe da variável selecionada.' %}
+{% set comparacao_titulo = 'Comparação de K' if parte == 1 else 'Silhouette entre métodos' %}
+{% set comparacao_nota = 'Compara Silhouette e inércia para K = 2, 3 e 4 na equipe selecionada.' if parte == 1 else ('Compara as configurações disponíveis para o conjunto de equipes.' if equipes_view else 'Compara as configurações disponíveis para a equipe selecionada.') %}
+{% set opcoes = [
+    ('scatter', 'Dispersão', 'Mostra pontos versus assistências em duas dimensões, com as cores dos grupos. Os eixos são fixos.'),
+    ('boxplot', 'Boxplot', 'Compara a mediana, os quartis e a dispersão da variável selecionada por grupo.'),
+    ('radar', 'Radar', 'Compara as médias dos grupos nas sete estatísticas, em uma escala visual de 0 a 1, sem unidades originais.'),
+    ('histograma', 'Histograma', 'Mostra a distribuição da variável selecionada por grupo.'),
+    (temporal, temporal_titulo, temporal_nota),
+    (contagem, 'Tamanho dos grupos', 'Conta as ' ~ unidade ~ ' em cada grupo, independentemente da variável selecionada.'),
+    ('comparacao', comparacao_titulo, comparacao_nota ~ ' O gráfico independe da variável e da configuração em exibição.')
+] %}
+<section class="card visualizador" aria-labelledby="titulo-visualizador" data-visualizador>
+    <h2 id="titulo-visualizador">Gráficos dos agrupamentos</h2>
+    <dl class="contexto-graficos">
+        <div><dt>{{ 'Base' if equipes_view else 'Equipe' }}</dt><dd>{{ 'Todas as equipes' if equipes_view else time }}</dd></div>
+        <div><dt>Algoritmo</dt><dd>{{ 'K-Means' if parte == 1 else modelo }}</dd></div>
+        <div><dt>K</dt><dd>{{ 'Não se aplica ao DBSCAN' if modelo is defined and modelo == 'DBSCAN' else k }}</dd></div>
+        <div><dt>Variável selecionada</dt><dd>{{ variaveis[variavel] }}</dd></div>
+    </dl>
+    <p class="descricao">O agrupamento usa sete estatísticas padronizadas simultaneamente. A variável selecionada altera o boxplot e o histograma{% if equipes_view %}, além da média mensal{% endif %}, sem recalcular os grupos.</p>
+    <div class="opcoes-graficos" role="group" aria-label="Escolher gráfico" hidden>
+        {% for chave, titulo, nota in opcoes %}
+        <button type="button" aria-controls="grafico-{{ chave }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ titulo }}</button>
+        {% endfor %}
+    </div>
+    {% for chave, titulo, nota in opcoes %}
+    <figure id="grafico-{{ chave }}" class="figura-cluster" tabindex="-1">
+        <figcaption>
+            <h3>{{ titulo }}</h3>
+            <p>{{ nota }}</p>
+        </figcaption>
+        <div class="imagem-cluster">
+            <img src="data:image/png;base64,{{ graficos[chave] }}" alt="Gráfico de {{ titulo|lower }}" loading="{{ 'eager' if loop.first else 'lazy' }}">
+        </div>
+    </figure>
+    {% endfor %}
+</section>
+<script src="{{ url_for('static', filename='js/visualizador-clustering.js') }}" defer></script>

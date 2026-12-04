@@ -5,6 +5,7 @@ import pandas as pd
 from flask import Blueprint, render_template, request
 
 from .visualizacoes import VARIAVEIS, desenhar
+from .interpretacao import perfis_descritivos
 
 bp_comparacao = Blueprint("comparacao_clustering", __name__)
 DIRETORIO = Path(__file__).resolve().parents[1] / "data" / "processed" / "clustering"
@@ -101,6 +102,7 @@ def pagina_comparativa():
     if atr.empty or perf.empty or met.empty:
         return render_template("comparacao.html", erro="Resultados ausentes para esses filtros."), 503
 
+    sintese = sintetizar_comparacao(resumo, modelo, k)
     graficos = desenhar(atr, perf, variavel, resumo)
     quadro = perf[["cluster", "qtd_partidas", *VARIAVEIS]].copy()
     quadro["cluster"] = quadro["cluster"].map(lambda x: "Ruído" if x == -1 else f"Grupo {int(x)}")
@@ -111,21 +113,115 @@ def pagina_comparativa():
         "modelo": "Algoritmo", "configuracao": "Configuração", "grupos": "Grupos",
         "ruido": "Ruídos", "silhouette": "Silhouette",
         "partidas_silhouette": "Amostra avaliada",
-    }).round(3)
-    destaques = []
-    validos = perf.loc[perf.cluster != -1]
-    for c, titulo in (("pontos", "pontos"), ("assistencias", "assistências"),
-                      ("rebotes_totais", "rebotes"), ("cestas_3_convertidas", "cestas de três"),
-                      ("faltas_pessoais", "faltas")):
-        if len(validos):
-            linha = validos.loc[validos[c].idxmax()]
-            destaques.append(f"Maior média de {titulo}: grupo {int(linha.cluster)} "
-                             f"({float(linha[c]):.2f} por partida).")
+    })
+    grupos, destaques = perfis_descritivos(atr, perf)
     silhouette = float(met.iloc[0].silhouette)
     return render_template("comparacao.html", erro=None, time=time, times=equipes,
                            modelo=modelo, metodos=METODOS, k=k_escolhido, variavel=variavel,
-                           variaveis=VARIAVEIS, perfis=quadro.to_html(index=False, classes="tabela", border=0),
-                           resumo=resumo.to_html(index=False, classes="tabela", border=0),
-                           graficos=graficos, teoria=TEORIA[modelo], destaques=destaques,
+                           variaveis=VARIAVEIS, perfis=quadro.to_html(index=False, classes="tabela", border=0, float_format="{:.2f}".format),
+                           resumo=resumo.to_html(index=False, classes="tabela", border=0, float_format="{:.4f}".format, na_rep="N/D"),
+                           graficos=graficos, sintese=sintese, teoria=TEORIA[modelo], destaques=destaques, grupos=grupos,
                            n_partidas=len(atr), n_grupos=int(met.iloc[0].grupos),
                            n_ruidos=int(met.iloc[0].ruido), silhouette=silhouette)
+
+
+
+def sintetizar_comparacao(metricas, modelo, k):
+    """Compara configuracoes validas sem inferir superioridade estatistica."""
+    tabela = metricas.copy()
+
+    for coluna in ("silhouette", "grupos", "ruido", "k"):
+        tabela[coluna] = pd.to_numeric(tabela[coluna], errors="coerce")
+
+    validas = tabela.loc[
+        tabela["silhouette"].notna()
+        & (tabela["grupos"] >= 2)
+    ].sort_values("silhouette", ascending=False)
+
+    if validas.empty:
+        return [
+            "Nenhuma configuração apresentou dois grupos válidos "
+            "e Silhouette calculável.",
+            "A escolha exige outros critérios além da Silhouette."
+        ]
+
+    melhor = validas.iloc[0]
+    nome = str(melhor["modelo"])
+    valor = float(melhor["silhouette"])
+    config = str(melhor["configuracao"])
+
+    textos = [
+        f"Maior Silhouette observado: {nome}, {config}, "
+        f"com {valor:.4f}. Esse resultado identifica a maior "
+        "pontuação entre as configurações avaliadas. A interpretação é "
+        "descritiva."
+    ]
+
+    if len(validas) > 1:
+        segunda = validas.iloc[1]
+        diferenca = valor - float(segunda["silhouette"])
+        textos.append(
+            f"A segunda configuração foi {segunda['modelo']}, "
+            f"{segunda['configuracao']}, com "
+            f"{float(segunda['silhouette']):.4f}. "
+            f"A diferença entre as duas pontuações foi "
+            f"{diferenca:.4f}. "
+            "Considere também os perfis, os tamanhos dos grupos e a cobertura."
+        )
+
+    atual = tabela.loc[
+        (tabela["modelo"] == modelo) & (tabela["k"] == k)
+    ]
+
+    if not atual.empty:
+        linha = atual.iloc[0]
+        pontuacao = linha["silhouette"]
+
+        if pd.notna(pontuacao):
+            textos.append(
+                f"Configuração selecionada: {modelo}, "
+                f"{linha['configuracao']}, "
+                f"Silhouette {float(pontuacao):.4f}. "
+                f"Diferença para o maior valor: "
+                f"{valor - float(pontuacao):.4f}."
+            )
+        else:
+            textos.append(
+                f"Configuração selecionada: {modelo}. "
+                "Silhouette indisponível nesta configuração. São necessários "
+                "pelo menos dois grupos válidos."
+            )
+
+    dbscan = tabela.loc[tabela["modelo"] == "DBSCAN"]
+    if not dbscan.empty:
+        db = dbscan.iloc[0]
+        n_grupos = int(db["grupos"]) if pd.notna(db["grupos"]) else 0
+        ruido = int(db["ruido"]) if pd.notna(db["ruido"]) else 0
+
+        if n_grupos < 2:
+            textos.append(
+                f"DBSCAN identificou {n_grupos} grupo(s) e "
+                f"{ruido} observação(ões) como ruído. "
+                "Essa configuração não permite avaliar "
+                "a separação entre múltiplos grupos."
+            )
+        else:
+            textos.append(
+                f"DBSCAN identificou {n_grupos} grupos e "
+                f"{ruido} observações como ruído. "
+                "Seu Silhouette desconsidera as observações "
+                "classificadas como ruído. "
+                "A cobertura deve acompanhar a comparação."
+            )
+
+    textos.append(
+        "Silhouette mede coesão e separação no espaço das sete "
+        "variáveis padronizadas. Sua interpretação exige considerar "
+        "o conjunto de observações avaliadas. "
+        "A escolha final também requer perfis interpretáveis "
+        "e exame da estabilidade dos agrupamentos."
+    )
+
+    return textos
+
+

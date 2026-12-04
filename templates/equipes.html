@@ -1,33 +1,196 @@
-<!doctype html>
-<html lang="pt-br">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA Analytics | Projeto 2 - Parte 3</title>
-<style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#233958;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}
-header{background:#102743;color:white;padding:22px max(4%,calc((100% - 1240px)/2))}header a{color:#addbff;text-decoration:none;margin-right:20px;font-size:14px}h1{margin:14px 0 5px;font-size:27px}
-main{max-width:1240px;margin:28px auto;padding:0 20px}.intro{font-size:16px;line-height:1.65}.card,.filtros{background:white;border:1px solid #dfE7f1;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 3px 16px #142a4308}
-.filtros{display:flex;flex-wrap:wrap;gap:16px;align-items:end}.filtros label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650}.filtros select,.filtros button{border:1px solid #bdccdc;border-radius:8px;padding:11px;font-size:15px;background:white;min-width:160px}.filtros button{background:#1862af;border-color:#1862af;color:white;cursor:pointer}
-.kpis,.graficos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kpi{background:white;border:1px solid #dfe7f1;padding:18px;border-radius:12px}.kpi b{display:block;color:#175eaa;font-size:24px}.kpi small{color:#65758c}
-.graficos{grid-template-columns:repeat(2,minmax(0,1fr))}.graficos img{width:100%;height:auto}.graficos .card{margin:0}.rolagem{overflow-x:auto}.tabela{border-collapse:collapse;min-width:820px;width:100%;font-size:13px}.tabela th,.tabela td{padding:9px 10px;border-bottom:1px solid #e5ebf2;text-align:right}.tabela th:first-child,.tabela td:first-child{text-align:left}.tabela th{background:#edf3fb}.nota{background:#ecf4fd;border-left:4px solid #226ab6;padding:14px 17px;line-height:1.55}.erro{background:#fff1ee;border:1px solid #eaa59a;padding:18px;border-radius:9px}li{margin:7px 0;line-height:1.5}footer{text-align:center;padding:28px;color:#66788e}
-@media(max-width:800px){.graficos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-</head>
-<body>
-<header><nav><a href="/">← Projeto 1</a><a href="/clustering">Parte 1: K-Means</a><a href="/clustering/comparar">Parte 2: Partidas</a></nav><h1>Projeto 2 · Parte 3 — Perfis das equipes</h1><p>Comparação global de todos os times da NBA com cinco algoritmos de clustering</p></header>
-<main>
+{% extends "base.html" %}
+{% block title %}Perfis das equipes | NBA Analytics{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/clustering.css') }}">
+{% endblock %}
+{% block content %}
+{% from "perfis_partidas_clustering.html" import painel_grupo %}
+<div class="cluster-page">
+<header class="cluster-cabecalho">
+<span class="cluster-etapa">Projeto 2 / Parte 3</span>
+<h1>Perfis das equipes</h1>
+<p>Quais equipes da NBA têm perfis estatísticos semelhantes?</p>
+</header>
+
 {% if erro %}<div class="erro">{{erro}}</div>{% else %}
-<p class="intro"><strong>O que mudou?</strong> Nas Partes 1 e 2, cada observação era uma partida de um time. Nesta Parte 3, cada observação é um <strong>time</strong>, descrito pelas médias das sete estatísticas de seus jogos. Os algoritmos identificam semelhanças entre equipes, e não jogos isolados.</p>
 <form action="/clustering/equipes" method="get" class="filtros">
 <label>Algoritmo<select name="modelo">{% for m in metodos %}<option value="{{m}}" {% if m==modelo %}selected{% endif %}>{{m}}</option>{% endfor %}</select></label>
 <label>K (DBSCAN ignora K)<select name="k">{% for n in [2,3,4] %}<option value="{{n}}" {% if n==k %}selected{% endif %}>K = {{n}}</option>{% endfor %}</select></label>
 <label>Variável para os gráficos<select name="variavel">{% for cod,nome in variaveis.items() %}<option value="{{cod}}" {% if cod==variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
 <button type="submit">Analisar equipes</button>
 </form>
+
 <div class="kpis"><div class="kpi"><b>{{n_equipes}}</b><small>Equipes analisadas</small></div><div class="kpi"><b>{{n_grupos}}</b><small>Grupos encontrados</small></div><div class="kpi"><b>{% if sil==sil %}{{'%.3f'|format(sil)}}{% else %}N/D{% endif %}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{n_ruidos}}</b><small>Equipes como ruído</small></div></div>
-<section class="card"><h2>1. Quais equipes ficaram em cada grupo?</h2><div class="rolagem">{{tabelas.equipes|safe}}</div><div class="nota">As estatísticas da tabela são médias reais por partida. As classificações foram calculadas com médias padronizadas das sete variáveis. Os rótulos 0, 1 e 2 não são rankings.</div></section>
-<section class="card"><h2>2. Perfil médio dos grupos</h2><div class="rolagem">{{tabelas.perfis|safe}}</div><h3>Interpretação baseada nos dados</h3><ul>{% for texto in destaques %}<li>{{texto}}</li>{% endfor %}</ul></section>
-<h2>3. Sete visualizações dos agrupamentos</h2><div class="graficos">{% for key,titulo in [('scatter','Dispersão das equipes'),('boxplot','Boxplot por grupo'),('radar','Radar das sete estatísticas'),('histograma','Histograma das médias'),('temporal','Evolução mensal por grupo'),('barras','Quantidade de equipes por grupo'),('comparacao','Silhouette entre algoritmos')] %}<article class="card"><h3>{{titulo}}</h3><img src="data:image/png;base64,{{graficos[key]}}" alt="{{titulo}}"></article>{% endfor %}</div>
-<section class="card"><h2>4. Comparação dos cinco algoritmos</h2><div class="rolagem">{{tabelas.comparacao|safe}}</div><div class="nota"><b>DBSCAN:</b> os parâmetros são selecionados por uma grade documentada, buscando pelo menos dois clusters e cobertura de 70%. Se isso não ocorrer, pode haver Silhouette N/D. O Silhouette exclui ruídos no DBSCAN, por isso sua comparação exige cautela. A inércia é específica do K-Means; BIC é específico do GMM.</div></section>
-<section class="card"><h2>5. Teoria do método selecionado</h2><p><b>{{modelo}}</b>: {{teoria.ideia}}</p><p><b>Parâmetros:</b> {% if modelo=='DBSCAN' %}{{configuracao}}{% else %}{{teoria.parametros}}{% endif %}</p><p><b>Fundamento matemático:</b> {{teoria.matematica}}</p>{% if modelo=='DBSCAN' %}<p><b>Critério de escolha de eps:</b> {{criterio_eps}}</p>{% endif %}<div class="nota">O gráfico de dispersão é uma projeção em duas dimensões; o modelo utiliza sete. O radar emprega escala min–max somente para exibição. O gráfico temporal mostra a média mensal da variável nas partidas dos times agrupados (a atribuição de cada time foi calculada usando sua média de todo o período), não mudanças mensais de cluster.</div></section>
-{% endif %}</main><footer>NBA Analytics · UFAPE · Projeto 2 — Parte 3</footer></body></html>
+
+<section class="card sintese-resultados" id="sintese-comparativa">
+<h2>O que os dados revelaram?</h2>
+<h3>Como as equipes se distribuem</h3>
+{% set tamanhos = pesquisa.grupos|map(attribute='quantidade')|list %}
+{% if tamanhos|length > 1 %}
+<p>Com {{ modelo }}{% if modelo != "DBSCAN" %} e K = {{ k }}{% endif %}, os grupos têm <strong>{% if tamanhos|min == tamanhos|max %}{{ tamanhos|min }} equipes cada{% else %}de {{ tamanhos|min }} a {{ tamanhos|max }} equipes{% endif %}</strong>. Esses tamanhos indicam quão frequentes são os perfis encontrados entre as equipes.</p>
+{% elif tamanhos %}
+<p>{{ modelo }} reuniu <strong>{{ tamanhos[0] }} equipes em um grupo</strong>{% if n_ruidos %}, com {{ n_ruidos }} fora do grupo como ruído{% endif %}. A solução oferece pouca informação para distinguir estilos de equipe.</p>
+{% else %}
+<p>{{ modelo }} não identificou grupos válidos entre as {{ n_equipes }} equipes analisadas.</p>
+{% endif %}
+<a class="link-evidencia" href="#grafico-barras">Explorar distribuição dos grupos</a>
+</section>
+
+<section class="card" id="evidencias-grupos">
+    <h2>Evidências dos grupos de equipes</h2>
+    {% if pesquisa.grupos %}
+    <p class="descricao">Cada grupo mostra até três diferenças em desvios-padrão (DP). A referência é a média simples das equipes, calculada a partir das médias por partida.</p>
+    {% for grupo in pesquisa.grupos %}
+    {{ painel_grupo(grupo, equipes=true) }}
+    {% endfor %}
+    {% else %}
+    <p>Esta configuração não produziu grupos válidos para descrever.</p>
+    {% endif %}
+    {% if pesquisa.ruido %}<details class="grupo-pesquisa"><summary>Equipes classificadas como ruído</summary><p>{{ pesquisa.ruido|join(', ') }}.</p></details>{% endif %}
+    {% include "maiores_medias_clustering.html" %}
+</section>
+
+{% set parte = 3 %}
+{% include "visualizador_clustering.html" %}
+
+<section class="card" id="analise-critica">
+    <h2>Investigar os padrões encontrados</h2>
+    <p class="descricao">As questões sobre perfis usam o algoritmo e o K selecionados, quando aplicável. Pontos e assistências e o contraste entre rebotes e pontuação descrevem a base completa de {{ n_equipes }} equipes.</p>
+
+    <ol class="questoes-pesquisa" role="list">
+        <li>
+            <details class="questao-pesquisa">
+            <summary><span class="numero-questao" aria-hidden="true"></span><span>Quais equipes possuem perfis estatísticos semelhantes?</span></summary>
+            <div class="conteudo-questao">
+            <p class="resposta-pesquisa">{% if pesquisa.grupos|length > 1 %}As equipes de cada grupo se assemelham no conjunto das sete estatísticas.{% elif pesquisa.grupos %}O único perfil identificado reúne as equipes atribuídas e oferece pouca informação para distinguir estilos.{% else %}Nenhum grupo válido foi identificado.{% endif %}</p>
+            {% if pesquisa.grupos or pesquisa.ruido %}<a class="link-dados-grupo" href="#evidencias-grupos">Consultar os perfis e a composição dos grupos</a>{% endif %}
+            <details class="grupo-pesquisa"><summary>Critério e limites</summary><p>A composição segue os rótulos do algoritmo selecionado. Uma média de grupo pode esconder diferenças entre seus integrantes.</p></details>
+            </div>
+            </details>
+        </li>
+        <li>
+            <details class="questao-pesquisa">
+            <summary><span class="numero-questao" aria-hidden="true"></span><span>Existem grupos de equipes ofensivamente semelhantes?</span></summary>
+            <div class="conteudo-questao">
+            <p class="resposta-pesquisa">{% if pesquisa.ofensivos|length == 1 %}O grupo {{ pesquisa.ofensivos[0].rotulo }} ficou acima da referência em pontos, assistências e cestas de três simultaneamente.{% elif pesquisa.ofensivos %}Os grupos {{ pesquisa.ofensivos|map(attribute='rotulo')|join(', ') }} ficaram acima da referência em pontos, assistências e cestas de três simultaneamente.{% else %}Nenhum grupo se destacou simultaneamente em pontos, assistências e cestas de três pelos critérios adotados.{% endif %}</p>
+            {% if pesquisa.ofensivos %}
+            <ul>
+                {% for grupo in pesquisa.ofensivos %}
+                <li>Grupo {{ grupo.rotulo }} ({{ grupo.quantidade }} {{ 'equipe' if grupo.quantidade == 1 else 'equipes' }}) — {{ '%.2f'|format(grupo.producao[0]) }} pontos, {{ '%.2f'|format(grupo.producao[1]) }} assistências e {{ '%.2f'|format(grupo.producao[2]) }} cestas de três por partida.</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <p>Os três indicadores descrevem produção ofensiva por partida.</p>
+            <details class="grupo-pesquisa"><summary>Referências e limites</summary><p>Comparamos pontos, assistências e cestas de três às médias simples das equipes, respectivamente {{ '%.2f'|format(pesquisa.referencia_ofensiva[0]) }}, {{ '%.2f'|format(pesquisa.referencia_ofensiva[1]) }} e {{ '%.2f'|format(pesquisa.referencia_ofensiva[2]) }}. O destaque exige mais de um grupo válido. Eficiência exigiria medidas como pontos por posse.</p></details>
+            </div>
+            </details>
+        </li>
+        <li>
+            <details class="questao-pesquisa">
+            <summary><span class="numero-questao" aria-hidden="true"></span><span>Um time com muitos pontos também possui alto volume de assistências?</span></summary>
+            <div class="conteudo-questao">
+            <p class="resposta-pesquisa">{% if pesquisa.pearson is none %}A associação linear está indisponível para os pares válidos.{% elif pesquisa.direcao %}A associação linear é {{ pesquisa.direcao }} e {{ pesquisa.magnitude }} nas equipes da base.{% else %}A associação linear é nula nesta amostra.{% endif %}</p>
+            {% if pesquisa.pearson is not none %}<p><strong>Pearson r = {{ '%+.3f'|format(pesquisa.pearson) }}</strong> · {{ pesquisa.n_pares }} equipes.</p>
+            <p>{% if pesquisa.direcao == 'positiva' %}As equipes que mais pontuam tendem a produzir mais assistências, com variação entre equipes.{% elif pesquisa.direcao == 'negativa' %}As equipes que mais pontuam tendem a produzir menos assistências.{% else %}O volume de pontos não acompanha linearmente o de assistências nesta base.{% endif %}</p>{% endif %}
+            {% if pesquisa.exemplos %}
+            <details class="grupo-pesquisa"><summary>Exemplos acima das duas médias</summary><p>Equipes ordenadas por média de pontos.</p>
+            <ul>{% for equipe in pesquisa.exemplos %}<li>{{ equipe.nome_time }} — {{ '%.2f'|format(equipe.pontos) }} pontos e {{ '%.2f'|format(equipe.assistencias) }} assistências.</li>{% endfor %}</ul>
+            </details>
+            {% endif %}
+            <details class="grupo-pesquisa"><summary>Critério e limites</summary><p>Pearson mede associação linear entre as médias, com uma observação por equipe e sem depender dos rótulos. A medida não estabelece causalidade. As faixas descritivas de |r| são fraca abaixo de 0,30, moderada de 0,30 a menos de 0,70 e forte a partir de 0,70.</p></details>
+            </div>
+            </details>
+        </li>
+        <li>
+            <details class="questao-pesquisa">
+            <summary><span class="numero-questao" aria-hidden="true"></span><span>Quais equipes se destacam em rebotes, mas não necessariamente em pontuação?</span></summary>
+            <div class="conteudo-questao">
+            <p class="resposta-pesquisa">{% if pesquisa.contrastes %}{{ pesquisa.contrastes|map(attribute='nome_time')|join(', ') }} tiveram rebotes acima e pontos abaixo das médias das equipes.{% else %}Nenhuma equipe atendeu ao contraste entre rebotes e pontos nesta base.{% endif %}</p>
+            <p>Referências por partida: <strong>{{ '%.2f'|format(pesquisa.referencia_rebotes) }} rebotes</strong> e <strong>{{ '%.2f'|format(pesquisa.referencia_pontos) }} pontos</strong>.</p>
+            <p>O volume de rebotes pode se destacar mesmo quando a produção de pontos está abaixo da referência.</p>
+            {% if pesquisa.contrastes %}
+            <details class="grupo-pesquisa"><summary>Médias das equipes destacadas</summary>
+            <ul>{% for equipe in pesquisa.contrastes %}<li>{{ equipe.nome_time }} — {{ '%.2f'|format(equipe.rebotes_totais) }} rebotes e {{ '%.2f'|format(equipe.pontos) }} pontos.</li>{% endfor %}</ul>
+            </details>
+            {% endif %}
+            <details class="grupo-pesquisa"><summary>Critério e limites</summary><p>A referência é a média simples das médias por partida, com o mesmo peso para cada equipe. O contraste exige rebotes estritamente acima da média e pontos estritamente abaixo. A contagem de rebotes também depende das oportunidades disponíveis no jogo.</p></details>
+            </div>
+            </details>
+        </li>
+        <li>
+            <details class="questao-pesquisa">
+            <summary><span class="numero-questao" aria-hidden="true"></span><span>É possível identificar grupos equilibrados, ofensivos, defensivos ou com características atípicas?</span></summary>
+            <div class="conteudo-questao">
+            <p class="resposta-pesquisa">{% if pesquisa.intermediarios|length == 1 %}O grupo {{ pesquisa.intermediarios[0].rotulo }} atende ao critério de perfil intermediário.{% elif pesquisa.intermediarios %}Os grupos {{ pesquisa.intermediarios|map(attribute='rotulo')|join(', ') }} atendem ao critério de perfil intermediário.{% elif pesquisa.mais_proximos|length == 1 %}Nenhum grupo atingiu o critério intermediário. O grupo {{ pesquisa.mais_proximos[0].rotulo }} foi o mais próximo da referência.{% elif pesquisa.mais_proximos %}Nenhum grupo atingiu o critério intermediário. Os grupos {{ pesquisa.mais_proximos|map(attribute='rotulo')|join(', ') }} foram os mais próximos da referência.{% else %}A configuração não oferece múltiplos perfis comparáveis para distinguir um grupo intermediário.{% endif %}</p>
+            {% if pesquisa.mais_proximos %}
+            <p>Entre os perfis mais próximos, o maior desvio entre as sete médias foi de <strong>{{ '%.2f'|format(pesquisa.mais_proximos[0].maior_desvio) }} DP</strong>.</p>
+            {% endif %}
+            <p>Uma média distante aponta uma característica do perfil. Roubos e bloqueios indicam apenas aspectos parciais da defesa, e o tamanho do grupo não define atipicidade.</p>
+            {% if pesquisa.grupos %}<details class="grupo-pesquisa"><summary>Evidências de cada perfil</summary>{% endif %}
+            {% for grupo in pesquisa.grupos %}
+            {% set classificacoes = [] %}
+            {% if grupo.intermediario %}{% set classificacoes = classificacoes + ['intermediário'] %}{% endif %}
+            {% if grupo.ofensivo %}{% set classificacoes = classificacoes + ['produção ofensiva acima da referência'] %}{% endif %}
+            {% if grupo.indicadores_defensivos %}{% set classificacoes = classificacoes + ['roubos e bloqueios acima do critério'] %}{% endif %}
+            {% if grupo.atipico %}{% set classificacoes = classificacoes + ['média relativamente atípica'] %}{% endif %}
+            <p><strong>Grupo {{ grupo.rotulo }}.</strong> {{ classificacoes|join(', ') if classificacoes else 'Sem rótulo pelos critérios adotados' }}.
+            {% if grupo.diferencas %}{% set maior = grupo.diferencas[0] %}Maior desvio: {{ maior.nome|lower }} ({{ '%+.2f'|format(maior.delta) }} DP).{% endif %}</p>
+            {% endfor %}
+            {% if pesquisa.grupos %}</details>{% endif %}
+            <details class="grupo-pesquisa"><summary>Critérios e limites</summary><p>Com mais de um grupo comparável, o perfil intermediário exige que todas as sete médias fiquem a menos de 0,35 DP da referência. Para identificar o perfil mais próximo, comparamos o maior desvio absoluto de cada grupo. Um perfil é relativamente atípico se alguma média se afastar pelo menos 1 DP. Roubos e bloqueios precisam estar ambos pelo menos 0,35 DP acima da referência para receber o destaque defensivo parcial. Os cortes são exploratórios.</p></details>
+            </div>
+            </details>
+        </li>
+        <li>
+            <details class="questao-pesquisa">
+            <summary><span class="numero-questao" aria-hidden="true"></span><span>Os agrupamentos encontrados pelos algoritmos realmente fazem sentido no contexto do basquete?</span></summary>
+            <div class="conteudo-questao">
+            {% set score = pesquisa.silhouette %}
+            <p class="resposta-pesquisa">{% if score is none %}A configuração não permite avaliar a separação pela Silhouette.{% elif score < 0 %}A Silhouette negativa sugere que, em média, as equipes estão mais próximas de outro grupo do que do próprio.{% elif score < 0.25 %}Os grupos ajudam a descrever perfis, mas a Silhouette próxima de zero indica separação limitada, compatível com sobreposição.{% else %}O resultado sugere alguma separação interna e deve ser examinado junto à composição dos grupos.{% endif %}</p>
+            <p><strong>Silhouette {{ '%.4f'|format(score) if score is not none else 'N/D' }}</strong> · {{ n_grupos }} {{ 'grupo válido' if n_grupos == 1 else 'grupos válidos' }}.</p>
+            <p>As diferenças entre os grupos ajudam a interpretar estilos de produção por partida dentro da base.</p>
+            <details class="grupo-pesquisa"><summary>Como interpretar a Silhouette</summary><p>A métrica compara a distância de cada equipe ao próprio grupo com a distância ao grupo alternativo mais próximo, no espaço das sete variáveis padronizadas. Valores próximos de zero indicam separação limitada. Uma diferença pequena entre pontuações descreve a amostra e não demonstra superioridade estatística. O DBSCAN exclui ruído da avaliação e requer pelo menos dois grupos válidos.</p><p>O agrupamento não mede ritmo, posses, qualidade do adversário ou desempenho defensivo completo.</p></details>
+            </div>
+            </details>
+        </li>
+    </ol>
+</section>
+
+<section class="card painel-aprofundamento" aria-labelledby="titulo-detalhes">
+<h2 id="titulo-detalhes">Tabelas e metodologia</h2>
+<details class="detalhe-resultado">
+    <summary>Equipes em cada grupo</summary>
+    <div class="conteudo-detalhe">
+        <div class="rolagem">{{ tabelas.equipes|safe }}</div><p class="nota">As estatísticas são médias por partida. A atribuição dos grupos usa médias padronizadas de sete variáveis. Os números identificam os grupos.</p>
+    </div>
+</details>
+<details class="detalhe-resultado">
+    <summary id="dados-completos-grupos">Perfil médio dos grupos</summary>
+    <div class="conteudo-detalhe">
+        <div class="rolagem">{{ tabelas.perfis|safe }}</div>
+    </div>
+</details>
+<details class="detalhe-resultado">
+    <summary>Comparação dos cinco algoritmos</summary>
+    <div class="conteudo-detalhe">
+        <p class="descricao">A inércia mede o custo do K-Means e o BIC avalia o ajuste do GMM com penalização pela complexidade.</p>
+        <div class="rolagem">{{tabelas.comparacao|safe}}</div><div class="nota"><b>DBSCAN:</b> os parâmetros são selecionados por uma grade documentada, buscando pelo menos dois clusters e cobertura de 70%. Se isso não ocorrer, pode haver Silhouette N/D. Na interpretação da comparação, considere também a cobertura do DBSCAN.</div>
+    </div>
+</details>
+<details class="detalhe-resultado">
+    <summary>Síntese comparativa completa</summary>
+    <div class="conteudo-detalhe">
+        {% for conclusao in sintese %}<p>{{ conclusao }}</p>{% endfor %}
+    </div>
+</details>
+<details class="detalhe-resultado">
+    <summary>Teoria do método selecionado</summary>
+    <div class="conteudo-detalhe">
+        <p><b>{{modelo}}</b>: {{teoria.ideia}}</p><p><b>Parâmetros:</b> {% if modelo=='DBSCAN' %}{{configuracao}}{% else %}{{teoria.parametros}}{% endif %}</p><p><b>Fundamento matemático:</b> {{teoria.matematica}}</p>{% if modelo=='DBSCAN' %}<p><b>Critério de escolha de eps:</b> {{criterio_eps}}</p>{% endif %}
+    </div>
+</details>
+</section>
+
+{% endif %}
+</div>
+{% endblock %}

@@ -14,7 +14,8 @@ import pandas as pd
 from flask import Blueprint, render_template, request
 
 from .visualizacoes import VARIAVEIS
-from .comparacao import TEORIA
+from .comparacao import TEORIA, sintetizar_comparacao
+from .interpretacao import perfis_descritivos, questoes_equipes
 
 bp_equipes = Blueprint('equipes_clustering', __name__)
 RAIZ = Path(__file__).resolve().parents[1]
@@ -138,6 +139,7 @@ def graficos_equipes(a, p, m, var, partidas):
     return saida
 
 
+
 @bp_equipes.route('/clustering/equipes')
 def pagina_equipes():
     caminhos = [DIR / x for x in ('equipes_atribuicoes.csv','equipes_perfis.csv','equipes_metricas.csv')]
@@ -170,27 +172,26 @@ def pagina_equipes():
         perfil = p[['cluster','qtd_equipes',*VARIAVEIS]].copy()
         perfil['cluster'] = perfil['cluster'].map(rotulo)
         perfil = perfil.rename(columns={'cluster':'Grupo','qtd_equipes':'Equipes', **VARIAVEIS}).round(2)
-        comparacao = met[['modelo','configuracao','grupos','ruido','silhouette','equipes_avaliadas']].copy()
+        comparacao = met[['modelo','configuracao','grupos','ruido','silhouette','equipes_avaliadas','inercia','bic']].copy()
         comparacao = comparacao.rename(columns={'modelo':'Algoritmo','configuracao':'Parâmetros',
                                                'grupos':'Grupos','ruido':'Ruídos',
-                                               'silhouette':'Silhouette','equipes_avaliadas':'Equipes avaliadas'}).round(3)
+                                               'silhouette':'Silhouette','equipes_avaliadas':'Equipes avaliadas',
+                                               'inercia':'Inércia (K-Means)', 'bic':'BIC (GMM)'})
         sil = float(met_sel.iloc[0].silhouette)
-        destaques = []
-        relevantes = p.loc[p.cluster != -1]
-        for c, titulo in (('pontos','pontos'),('assistencias','assistências'),('rebotes_totais','rebotes'),
-                          ('cestas_3_convertidas','cestas de três'),('faltas_pessoais','faltas')):
-            if not relevantes.empty:
-                melhor = relevantes.loc[relevantes[c].idxmax()]
-                destaques.append(f'Maior média de {titulo}: {rotulo(melhor.cluster)} — {melhor[c]:.2f} por partida.')
+        sintese = sintetizar_comparacao(met, modelo, usar_k)
+        grupos, destaques = perfis_descritivos(a, p)
+        pesquisa = questoes_equipes(a, p, grupos, sil)
         return render_template('equipes.html', erro=None, metodos=MODELOS, modelo=modelo, k=k,
                                variavel=var, variaveis=VARIAVEIS,
                                sil=sil, n_equipes=len(a), n_grupos=int(met_sel.iloc[0].grupos),
                                n_ruidos=int(met_sel.iloc[0].ruido),
                                configuracao=str(met_sel.iloc[0].configuracao),
                                criterio_eps=str(met_sel.iloc[0].criterio_eps),
-                               tabelas={'equipes':quadro.to_html(index=False,classes='tabela',border=0),
-                                        'perfis':perfil.to_html(index=False,classes='tabela',border=0),
-                                        'comparacao':comparacao.to_html(index=False,classes='tabela',border=0)},
-                               graficos=graficos,destaques=destaques,teoria=TEORIA[modelo])
+                               tabelas={'equipes':quadro.to_html(index=False,classes='tabela', border=0, float_format="{:.2f}".format),
+                                        'perfis':perfil.to_html(index=False, classes='tabela', border=0, float_format='{:.2f}'.format),
+                                        'comparacao':comparacao.to_html(index=False, classes='tabela', border=0,
+                                                                       float_format='{:.4f}'.format, na_rep='N/D')},
+                               pesquisa=pesquisa,
+                               graficos=graficos,destaques=destaques,sintese=sintese,teoria=TEORIA[modelo])
     except (OSError, ValueError, KeyError, TypeError) as e:
         return render_template('equipes.html', erro=str(e)), 503

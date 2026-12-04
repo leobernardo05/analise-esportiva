@@ -1,6 +1,4 @@
-
-from pathlib import Path
-
+﻿from pathlib import Path
 from flask import Flask, render_template, request
 import pandas as pd
 import numpy as np
@@ -62,6 +60,20 @@ df["GAME_DATE"] = pd.to_datetime(
     df["GAME_DATE"],
     errors="coerce"
 )
+
+
+ids_times = (
+    df[["TEAM_NAME", "Team_ID"]]
+    .drop_duplicates(subset=["TEAM_NAME"])
+    .set_index("TEAM_NAME")["Team_ID"]
+    .astype(str)
+    .to_dict()
+)
+
+
+@app.context_processor
+def contexto_escudos():
+    return {"ids_times": ids_times}
 
 
 # ==========================================
@@ -736,15 +748,6 @@ def inicio():
         df, variaveis, time_selecionado, variavel, BASE_DIR
     )
 
-    # REFINO_GAME_INSIGHTS_2026: identificadores usados apenas para exibir os escudos.
-    ids_times = (
-        df[["TEAM_NAME", "Team_ID"]]
-        .drop_duplicates(subset=["TEAM_NAME"])
-        .set_index("TEAM_NAME")["Team_ID"]
-        .astype(str)
-        .to_dict()
-    )
-
     return render_template(
         "index.html",
         grafico_histograma=grafico_histograma,
@@ -763,8 +766,6 @@ def inicio():
         insight_q3=q3,
         insight_assimetria=coef,
         insight_direcao=assimetria_selecionada["direcao"],
-        ids_times=ids_times,
-        team_logo_id=ids_times.get(time_selecionado, ""),
 
         # Estatísticas
         estatisticas=estatisticas,
@@ -800,13 +801,25 @@ def inicio():
         **relatorio,
     )
 
-# implementação parte 3 dos clustering
-from clustering.equipes import bp_equipes
+# ======================================================
+# implementando os clustering como parte 1 do projeto 2
+# ======================================================
+from clustering.web import bp_clustering
 
-app.register_blueprint(bp_equipes)
+app.register_blueprint(bp_clustering)
+
+# implementação de clustering de comparação como parte 2 do projeto 2 
+from clustering.comparacao import bp_comparacao
+
+app.register_blueprint(bp_comparacao)
 
 # ==========================================
 # 12. EXECUÇÃO DA APLICAÇÃO
 # ==========================================
+
+# Projeto 2 - Parte 3: agrupamento de equipes
+from clustering.equipes import bp_equipes
+app.register_blueprint(bp_equipes)
 if __name__ == "__main__":
     app.run(debug=True)
+

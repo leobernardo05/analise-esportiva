@@ -1,0 +1,8 @@
+{% if destaques %}
+<h3>Maiores médias por partida</h3>
+<dl class="contexto-graficos">
+    {% for item in destaques %}
+    <div><dt>{{ item.nome }}</dt><dd>{{ '%.2f'|format(item.media) }} · grupo(s) {{ item.grupos }}</dd></div>
+    {% endfor %}
+</dl>
+{% endif %}
