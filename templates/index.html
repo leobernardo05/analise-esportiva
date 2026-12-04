@@ -186,38 +186,7 @@
                   action="/"
                   class="filtros">
 
-                <div class="campo">
-
-                    <label for="time">Equipe</label>
-
-                    <div class="equipe-visual" aria-label="Escudo da equipe selecionada">
-                        <div class="equipe-escudo">
-                            <img id="escudo-equipe"
-                                 src="https://cdn.nba.com/logos/nba/{{ team_logo_id }}/primary/L/logo.svg"
-                                 alt="Escudo de {{ time }}"
-                                 loading="lazy"
-                                 onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-                            <span id="escudo-alternativo" hidden aria-hidden="true">&#127936;</span>
-                        </div>
-                        <div><strong id="nome-equipe-visual">{{ time }}</strong>
-                        <small>Equipe selecionada</small></div>
-                    </div>
-                    <select name="time" id="time">
-
-                        {% for nome in times %}
-
-                        <option value="{{ nome }}" data-team-id="{{ ids_times.get(nome, '') }}"
-                            {% if nome == time %}
-                                selected
-                            {% endif %}>
-                            {{ nome }}
-                        </option>
-
-                        {% endfor %}
-
-                    </select>
-
-                </div>
+                {% include "seletor_equipe.html" %}
 
                 <div class="campo">
 
@@ -742,26 +711,5 @@
 </section>
 
 
-<!-- REFINO_GAME_INSIGHTS_2026: atualiza apenas a imagem do escudo no filtro. -->
-<script>
-(function () {
-    var seletor = document.getElementById('time');
-    var escudo = document.getElementById('escudo-equipe');
-    var fallback = document.getElementById('escudo-alternativo');
-    var nome = document.getElementById('nome-equipe-visual');
-    if (!seletor || !escudo || !fallback) return;
-    seletor.addEventListener('change', function () {
-        var opcao = seletor.options[seletor.selectedIndex];
-        var codigo = opcao.getAttribute('data-team-id');
-        nome.textContent = opcao.value;
-        escudo.hidden = !codigo;
-        fallback.hidden = !!codigo;
-        if (codigo) {
-            escudo.src = 'https://cdn.nba.com/logos/nba/' + codigo + '/primary/L/logo.svg';
-            escudo.alt = 'Escudo de ' + opcao.value;
-        }
-    });
-})();
-</script>
 
 {% endblock %}

@@ -62,6 +62,20 @@ df["GAME_DATE"] = pd.to_datetime(
 )
 
 
+ids_times = (
+    df[["TEAM_NAME", "Team_ID"]]
+    .drop_duplicates(subset=["TEAM_NAME"])
+    .set_index("TEAM_NAME")["Team_ID"]
+    .astype(str)
+    .to_dict()
+)
+
+
+@app.context_processor
+def contexto_escudos():
+    return {"ids_times": ids_times}
+
+
 # ==========================================
 # 3. VARIÁVEIS ANALISADAS
 # ==========================================
@@ -734,15 +748,6 @@ def inicio():
         df, variaveis, time_selecionado, variavel, BASE_DIR
     )
 
-    # REFINO_GAME_INSIGHTS_2026: identificadores usados apenas para exibir os escudos.
-    ids_times = (
-        df[["TEAM_NAME", "Team_ID"]]
-        .drop_duplicates(subset=["TEAM_NAME"])
-        .set_index("TEAM_NAME")["Team_ID"]
-        .astype(str)
-        .to_dict()
-    )
-
     return render_template(
         "index.html",
         grafico_histograma=grafico_histograma,
@@ -761,8 +766,6 @@ def inicio():
         insight_q3=q3,
         insight_assimetria=coef,
         insight_direcao=assimetria_selecionada["direcao"],
-        ids_times=ids_times,
-        team_logo_id=ids_times.get(time_selecionado, ""),
 
         # Estatísticas
         estatisticas=estatisticas,

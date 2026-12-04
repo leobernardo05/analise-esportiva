@@ -498,6 +498,16 @@ http://127.0.0.1:5000
 
 O repositório inclui os dados e os resultados processados necessários para executar o dashboard sem recalcular todos os métodos de outliers.
 
+### Projeto 2 — agrupamentos
+
+| Parte | Caminho | Escopo |
+| --- | --- | --- |
+| 1 — K-Means | `/clustering` | Agrupa partidas de uma equipe e compara K = 2, 3 e 4. |
+| 2 — Comparação | `/clustering/comparar` | Compara K-Means, hierárquico, DBSCAN, GMM e espectral para as partidas de uma equipe. |
+| 3 — Perfis das equipes | `/clustering/equipes` | Agrupa as equipes por suas médias e responde às seis questões de pesquisa. |
+
+As três páginas usam os CSVs versionados em `data/processed/clustering/`. Após instalar `requirements.txt`, o comando `python app.py` inicia os dois projetos sem reprocessar modelos. Para avaliar esta entrega localmente, execute os comandos a partir da branch `feature/projeto-2-clustering` ou da cópia de código entregue.
+
 ### 8.5. Instalar dependências completas para análise
 
 Para executar novamente os algoritmos, instale as dependências completas:

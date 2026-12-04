@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Comparacao de algoritmos | NBA Analytics{% endblock %}
+{% block title %}Comparação de algoritmos | NBA Analytics{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/clustering.css') }}">
 {% endblock %}
@@ -7,39 +7,56 @@
 <div class="cluster-page">
 <header class="cluster-cabecalho">
 <span class="cluster-etapa">Projeto 2 / Parte 2</span>
-<h1>Comparacao de algoritmos</h1>
-<p>Comparacao entre cinco metodos de clustering.</p>
+<h1>Comparação de algoritmos</h1>
+<p>Como cinco algoritmos agrupam as partidas da mesma equipe?</p>
 </header>
 
 {% if erro %}<div class="erro">{{erro}}</div>{% else %}
-<p class="intro">Cada algoritmo agrupa as <strong>partidas de uma equipe</strong> considerando simultaneamente sete estatísticas padronizadas. A diferença é o critério usado para formar os grupos: centroide, hierarquia, densidade, probabilidade ou grafo de proximidade.</p>
 <form method="get" action="/clustering/comparar" class="painel">
-<label>Equipe<select name="time">{% for t in times %}<option value="{{t}}" {% if t == time %}selected{% endif %}>{{t}}</option>{% endfor %}</select></label>
+{% include "seletor_equipe.html" %}
 <label>Algoritmo<select name="modelo">{% for m in metodos %}<option value="{{m}}" {% if m==modelo %}selected{% endif %}>{{m}}</option>{% endfor %}</select></label>
 <label>Número de grupos (DBSCAN ignora K)<select name="k">{% for valor in [2,3,4] %}<option value="{{valor}}" {% if valor==k %}selected{% endif %}>K = {{valor}}</option>{% endfor %}</select></label>
 <label>Variável<select name="variavel">{% for codigo,nome in variaveis.items() %}<option value="{{codigo}}" {% if codigo==variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
 <button type="submit">Analisar</button>
 </form>
 
-<section class="card" id="sintese-comparativa">
-<h2>O que a comparacao dos algoritmos revela?</h2>
-<p class="intro">
-Analise das configuracoes avaliadas, considerando
-a qualidade da separacao e as limitacoes metodologicas.
-</p>
-{% for conclusao in sintese %}
-<p>{{ conclusao }}</p>
-{% endfor %}
-</section>
 <div class="kpis"><div class="kpi"><b>{{n_partidas}}</b><small>Partidas válidas</small></div><div class="kpi"><b>{{n_grupos}}</b><small>Grupos encontrados</small></div><div class="kpi"><b>{{"%.3f"|format(silhouette) if silhouette==silhouette else "N/D"}}</b><small>Silhouette Score</small></div><div class="kpi"><b>{{n_ruidos}}</b><small>Partidas como ruído</small></div></div>
-<section class="card"><h2>1. Interpretação dos grupos</h2><p class="intro">As médias estão nas unidades originais por partida, embora os algoritmos sejam executados na matriz padronizada. Os números dos grupos são identificadores, não classificações de qualidade.</p><div class="rolagem">{{perfis|safe}}</div><ul>{% for d in destaques %}<li>{{d}}</li>{% endfor %}</ul></section>
-<h2>2. Gráficos do modelo selecionado</h2><details class="cluster-graficos"><summary>Explorar os graficos da analise</summary><div class="graficos">
-{% for nome,titulo in [('scatter','Dispersão (pontos e assistências)'),('boxplot','Boxplot por cluster'),('radar','Radar dos perfis'),('histograma','Histograma'),('temporal','Evolução por mês'),('contagem','Quantidade por grupo'),('comparacao','Comparação dos algoritmos')] %}
-<article class="card"><h3>{{titulo}}</h3><img alt="{{titulo}}" src="data:image/png;base64,{{graficos[nome]}}"></article>
-{% endfor %}
-</div></details>
-<section class="card"><h2>3. Comparação de resultados — mesma equipe</h2><p class="intro">A tabela permite observar os valores de Silhouette para diferentes algoritmos e configurações. Quanto mais próximo de 1, melhor tende a ser a separação; valores próximos de zero indicam grupos sobrepostos.</p><div class="rolagem">{{resumo|safe}}</div><div class="nota"><strong>Cautela metodológica:</strong> o DBSCAN usa eps=2.7 e min_samples=5 em vez de K. O score de Silhouette do DBSCAN exclui observações rotuladas como ruído. Se houver menos de dois grupos válidos, o score fica indisponível. Por isso, não compare os escores como se fossem resultados perfeitamente equivalentes.</div></section>
-<section class="card"><h2>4. Entenda o algoritmo: {{modelo}}</h2><p><strong>Como funciona:</strong> {{teoria.ideia}}</p><p><strong>Parâmetros:</strong> {{teoria.parametros}}</p><p><strong>Fundamento matemático:</strong> {{teoria.matematica}}</p><div class="nota">Os agrupamentos são obtidos em sete dimensões; o scatter representa apenas uma projeção em duas. O radar usa normalização apenas para visualização. O gráfico temporal apresenta a frequência mensal de partidas de cada grupo na temporada mais recente disponível, não a evolução numérica da pontuação.</div></section>
+
+<section class="card sintese-resultados" id="sintese-comparativa">
+<h2>Síntese dos resultados</h2>
+<p>{{ sintese|first }}</p>{% if modelo == "DBSCAN" and silhouette != silhouette %}<p>DBSCAN: Silhouette N/D nesta configuração, com {{ n_grupos }} grupo(s) válido(s).</p>{% endif %}
+</section>
+
+<section class="card" id="analise-critica">
+<h2>Interpretação dos grupos de partidas</h2>
+<p>Os perfis comparam as médias de cada grupo com as médias da equipe. Os números identificam os grupos.</p>
+{% include "perfis_partidas_clustering.html" %}
+{% include "maiores_medias_clustering.html" %}
+</section>
+
+{% set parte = 2 %}
+{% include "visualizador_clustering.html" %}
+
+<section aria-labelledby="titulo-detalhes">
+<h2 id="titulo-detalhes">Tabelas e metodologia</h2>
+<details class="card detalhe-resultado">
+<summary>Perfil médio dos grupos</summary>
+<div class="rolagem">{{ perfis|safe }}</div>
+</details>
+<details class="card detalhe-resultado">
+<summary>Comparação de resultados — mesma equipe</summary>
+<p class="intro">A tabela permite observar os valores de Silhouette para diferentes algoritmos e configurações. Quanto mais próximo de 1, melhor tende a ser a separação; valores próximos de zero indicam grupos sobrepostos.</p><div class="rolagem">{{resumo|safe}}</div><div class="nota"><strong>Cautela metodológica:</strong> o DBSCAN usa eps=2.7 e min_samples=5 em vez de K. O score de Silhouette do DBSCAN exclui observações rotuladas como ruído. Se houver menos de dois grupos válidos, o score fica indisponível. Por isso, não compare os escores como se fossem resultados perfeitamente equivalentes.</div>
+</details>
+<details class="card detalhe-resultado">
+<summary>Síntese comparativa completa</summary>
+{% for conclusao in sintese[1:] %}<p>{{ conclusao }}</p>{% endfor %}
+</details>
+<details class="card detalhe-resultado">
+<summary>Entenda o algoritmo: {{modelo}}</summary>
+<p><strong>Como funciona:</strong> {{teoria.ideia}}</p><p><strong>Parâmetros:</strong> {{teoria.parametros}}</p><p><strong>Fundamento matemático:</strong> {{teoria.matematica}}</p>
+</details>
+</section>
+
 {% endif %}
 </div>
 {% endblock %}

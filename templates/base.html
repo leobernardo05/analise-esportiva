@@ -24,29 +24,29 @@
         <p class="menu-legenda">PAINEL DE AN&#193;LISE</p>
         
 <nav class="sidebar-nav" id="navegacao-unificada"
-     aria-label="Navegacao dos projetos">
+     aria-label="Navegação dos projetos">
 
     <details class="nav-projeto"
         {% if request.path == '/' %}open{% endif %}>
         <summary>
             <span class="nav-numero">01</span>
             <span class="nav-identidade">
-                <strong>Analise exploratoria</strong>
-                <small>Estatistica descritiva</small>
+                <strong>Análise exploratória</strong>
+                <small>Estatística descritiva</small>
             </span>
         </summary>
 
         <div class="nav-subitens">
-            <a href="/#visao-geral">Visao geral</a>
+            <a href="/#visao-geral">Visão geral</a>
             <a href="/#qualidade">Qualidade dos dados</a>
-            <a href="/#dicionario">Dicionario de variaveis</a>
-            <a href="/#estatisticas">Estatisticas</a>
-            <a href="/#distribuicao">Distribuicoes</a>
-            <a href="/#comparacao">Comparacao</a>
+            <a href="/#dicionario">Dicionário de variáveis</a>
+            <a href="/#estatisticas">Estatísticas</a>
+            <a href="/#distribuicao">Distribuições</a>
+            <a href="/#comparacao">Comparação</a>
             <a href="/#matrizes">CV e IQR</a>
-            <a href="/#outliers">Deteccao de outliers</a>
-            <a href="/#insights">Destaques da analise</a>
-            <a href="/#sintese">Sintese dos resultados</a>
+            <a href="/#outliers">Detecção de outliers</a>
+            <a href="/#insights">Destaques da análise</a>
+            <a href="/#sintese">Síntese dos resultados</a>
         </div>
     </details>
 
@@ -56,7 +56,7 @@
             <span class="nav-numero">02</span>
             <span class="nav-identidade">
                 <strong>Clustering</strong>
-                <small>Aprendizado nao supervisionado</small>
+                <small>Aprendizado não supervisionado</small>
             </span>
         </summary>
 
@@ -68,7 +68,7 @@
 
             <a href="/clustering/comparar"
                class="{% if request.path == '/clustering/comparar' %}is-active{% endif %}">
-               Comparacao de algoritmos
+               Comparação de algoritmos
             </a>
 
             <a href="/clustering/equipes"
@@ -98,11 +98,11 @@
     <strong>NBA Analytics</strong>
     <span>
     {% if request.path == '/' %}
-        Projeto 1 &bull; Analise exploratoria
+        Projeto 1 &bull; Análise exploratória
     {% elif request.path == '/clustering' %}
         Projeto 2 &bull; K-Means
     {% elif request.path == '/clustering/comparar' %}
-        Projeto 2 &bull; Comparacao de algoritmos
+        Projeto 2 &bull; Comparação de algoritmos
     {% elif request.path == '/clustering/equipes' %}
         Projeto 2 &bull; Perfis das equipes
     {% else %}

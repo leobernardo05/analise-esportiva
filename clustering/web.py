@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 from flask import Blueprint, render_template, request
 
+from .interpretacao import perfis_descritivos
+
 bp_clustering = Blueprint("clustering", __name__, template_folder="../templates")
 RAIZ = Path(__file__).resolve().parents[1]
 DIR = RAIZ / "data" / "processed" / "clustering"
@@ -169,25 +171,15 @@ def pagina_clustering():
     tabela = tabela.round(2)
     comp_tabela = comp[["k", "silhouette", "inercia"]].round(4)
     melhork = int(comp.loc[comp["silhouette"].idxmax(), "k"]) if comp["silhouette"].notna().any() else None
-    # Interpretacoes fundamentadas nas medias reais; nunca assumir perfil positivo/negativo sem olhar a tabela.
-    interpretacoes = []
-    for _, linha in perfil.sort_values("cluster").iterrows():
-        g = int(linha["cluster"])
-        mais_altas = []
-        for c in VARIAVEIS:
-            media_global = float(atr[c].mean())
-            delta = (float(linha[c]) - media_global)
-            if delta > 0:
-                mais_altas.append((delta / (float(atr[c].std(ddof=0)) or 1), VARIAVEIS[c]))
-        maiores = ", ".join(nome for _, nome in sorted(mais_altas, reverse=True)[:3])
-        if not maiores:
-            maiores = "sem destaque positivo evidente em relação à média da equipe"
-        interpretacoes.append(f"Grupo {g}: {int(linha['qtd_partidas'])} partidas. "
-                               f"Indicadores relativamente acima da média do time: {maiores}.")
+    grupos, destaques = perfis_descritivos(atr, perfil)
+    melhor_silhouette = comp["silhouette"].max()
+    tamanhos_sugeridos = perfis.loc[(perfis.nome_time == time) & (perfis.k == melhork)]
+    tamanhos_sugeridos = tamanhos_sugeridos.sort_values("cluster")["qtd_partidas"].tolist()
     return render_template("clustering.html", erro=None, time=time, times=times, k=k,
                            variavel=variavel, variaveis=VARIAVEIS, graficos=figs,
-                           perfis=tabela.to_html(index=False, classes="tabela", border=0),
-                           metricas=comp_tabela.to_html(index=False, classes="tabela", border=0),
+                           perfis=tabela.to_html(index=False, classes="tabela", border=0, float_format="{:.2f}".format),
+                           metricas=comp_tabela.to_html(index=False, classes="tabela", border=0, float_format="{:.4f}".format, na_rep="N/D"),
                            silhouette=float(comp.loc[comp["k"] == k, "silhouette"].iloc[0]),
                            inercia=float(comp.loc[comp["k"] == k, "inercia"].iloc[0]),
-                           melhork=melhork, n_jogos=len(atr), interpretacoes=interpretacoes)
+                           melhork=melhork, n_jogos=len(atr), grupos=grupos, destaques=destaques,
+                           melhor_silhouette=melhor_silhouette, tamanhos_sugeridos=tamanhos_sugeridos)

@@ -1,0 +1,15 @@
+<ul class="perfis-descritivos">
+{% for grupo in grupos %}
+    <li>
+        <strong>Grupo {{ grupo.rotulo }} · {{ grupo.quantidade }} partidas.</strong>
+        {% for item in grupo.diferencas %}{{ item.nome }} {{ '%.2f'|format(item.media) }} (média da equipe {{ '%.2f'|format(item.referencia) }}){% if not loop.last %}, {% else %}.{% endif %}{% endfor %}
+        {% if grupo.intermediario %}Perfil intermediário nas sete variáveis.{% endif %}
+    </li>
+{% else %}
+    <li>Esta configuração não produziu grupos válidos para descrever.</li>
+{% endfor %}
+</ul>
+{% if grupos and not (grupos|selectattr('intermediario')|list) %}
+<p>Nenhum grupo apresentou um perfil intermediário pelo critério adotado.</p>
+{% endif %}
+<p class="descricao">O perfil intermediário exige que todas as médias do grupo fiquem a menos de 0,35 desvio-padrão das médias da equipe. Esse critério é descritivo.</p>
