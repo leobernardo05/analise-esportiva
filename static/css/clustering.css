@@ -297,44 +297,71 @@
     counter-increment: questao;
 }
 
+.cluster-page .numero-questao {
+    display: grid;
+    place-items: center;
+    min-block-size: 1.625rem;
+    border-radius: 5px;
+    background: #f1ece9;
+    color: #895b4c;
+}
+
 .cluster-page .numero-questao::before {
     content: counter(questao, decimal-leading-zero);
-    color: var(--secundario);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
 }
 
 .cluster-page .grupo-pesquisa {
     margin: 8px 0;
+    border: 1px solid #e1e5ea;
+    border-radius: 7px;
+    background: #fafbfc;
+    color: #64748b;
 }
 
-.cluster-page .grupo-pesquisa p {
-    margin: 8px 0;
+.cluster-page .grupo-pesquisa > :not(summary) {
+    margin: 8px 14px;
+}
+
+.cluster-page .grupo-pesquisa > summary + * {
+    margin-block-start: 12px;
+}
+
+.cluster-page .grupo-pesquisa > :last-child:not(summary) {
+    margin-block-end: 12px;
+}
+
+.cluster-page .grupo-pesquisa > ul {
+    padding-inline-start: 20px;
 }
 
 .cluster-page .resposta-pesquisa {
-    border-inline-start: 3px solid var(--destaque);
-    padding: 8px 12px;
-    background: var(--papel-suave);
+    color: var(--sidebar);
     font-weight: 650;
 }
 
-.cluster-page .link-evidencia {
+.cluster-page :is(.link-evidencia, .link-dados-grupo) {
     display: inline-block;
-    margin-top: 8px;
-    color: var(--destaque-hover);
-    font-weight: 700;
+    margin-top: 4px;
+    color: #b3543c;
+    cursor: pointer;
+    font-weight: 600;
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
 }
 
-.cluster-page .link-evidencia:hover {
-    color: #8b351d;
+.cluster-page .link-evidencia {
+    margin-top: 8px;
+}
+
+.cluster-page :is(.link-evidencia, .link-dados-grupo):hover {
+    color: #99452f;
     text-decoration-thickness: 2px;
 }
 
-.cluster-page .link-evidencia:focus-visible,
+.cluster-page :is(.link-evidencia, .link-dados-grupo):focus-visible,
 .cluster-page :is(.questao-pesquisa, .acordeao-grupo, .grupo-pesquisa, .detalhe-resultado) > summary:focus-visible {
     outline: 2px solid var(--destaque-hover);
     outline-offset: 2px;
@@ -342,6 +369,10 @@
 
 .cluster-page .figura-cluster {
     scroll-margin-top: 90px;
+}
+
+.cluster-page #evidencias-grupos {
+    scroll-margin-block-start: 8px;
 }
 
 .cluster-page .questao-pesquisa,
@@ -352,7 +383,6 @@
     background: var(--papel);
 }
 
-.cluster-page .questao-pesquisa[open],
 .cluster-page .acordeao-grupo[open] {
     border-color: #ccd4df;
 }
@@ -392,8 +422,8 @@
     transform: rotate(225deg);
 }
 
-.cluster-page :is(.questao-pesquisa, .acordeao-grupo, .grupo-pesquisa, .detalhe-resultado) > summary:hover,
-.cluster-page :is(.questao-pesquisa, .acordeao-grupo, .grupo-pesquisa, .detalhe-resultado)[open] > summary {
+.cluster-page .acordeao-grupo > summary:hover,
+.cluster-page .acordeao-grupo[open] > summary {
     background: #f3f5f8;
 }
 
@@ -416,8 +446,29 @@
     padding: 10px 14px 14px;
 }
 
+.cluster-page .questao-pesquisa {
+    border-color: #e8ddd6;
+}
+
 .cluster-page .questao-pesquisa > summary {
-    grid-template-columns: 2ch minmax(0, 1fr) 10px;
+    grid-template-columns: 2rem minmax(0, 1fr) 10px;
+    background: #f7f8fa;
+}
+
+.cluster-page .questao-pesquisa > summary:hover {
+    background: #f0f2f5;
+}
+
+.cluster-page .questao-pesquisa > summary::after {
+    border-color: #64748b;
+}
+
+.cluster-page .questao-pesquisa[open] > summary {
+    background: #fcf9f7;
+}
+
+.cluster-page .questao-pesquisa[open] > summary:hover {
+    background: #f7f1ed;
 }
 
 .cluster-page .indicadores-grupo {
@@ -447,21 +498,53 @@
     font-size: 0.875rem;
 }
 
-.cluster-page .link-dados-grupo {
-    display: inline-block;
-    margin-top: 4px;
-    color: var(--sidebar);
-    text-underline-offset: 3px;
-}
-
 .cluster-page .painel-aprofundamento > .detalhe-resultado {
     border-top: 1px solid var(--borda);
 }
 
-.cluster-page .painel-aprofundamento > .detalhe-resultado > summary,
-.cluster-page .grupo-pesquisa > summary {
+.cluster-page .painel-aprofundamento > .detalhe-resultado > summary {
     padding: 9px 10px;
+    border-inline-start: 2px solid transparent;
     border-radius: 4px;
+    background: var(--papel);
+}
+
+.cluster-page .grupo-pesquisa > summary {
+    padding: 12px 14px;
+    border-block-end: 1px solid transparent;
+    border-radius: 6px;
+    background: #f3f5f7;
+}
+
+.cluster-page .grupo-pesquisa[open] > summary {
+    border-block-end-color: #e1e5ea;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.cluster-page .grupo-pesquisa > summary:hover {
+    background: #eef1f5;
+}
+
+.cluster-page .painel-aprofundamento > .detalhe-resultado > summary:hover,
+.cluster-page .painel-aprofundamento > .detalhe-resultado[open] > summary {
+    background: #f8f9fb;
+}
+
+.cluster-page .painel-aprofundamento > .detalhe-resultado[open] > summary {
+    border-inline-start-color: var(--destaque);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cluster-page .questao-pesquisa > summary,
+    .cluster-page .grupo-pesquisa > summary,
+    .cluster-page .painel-aprofundamento > .detalhe-resultado > summary {
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .cluster-page :is(.link-evidencia, .link-dados-grupo) {
+        transition: color 150ms ease, text-decoration-thickness 150ms ease;
+    }
 }
 
 .cluster-page .conteudo-detalhe {

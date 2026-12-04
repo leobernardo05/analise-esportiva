@@ -72,11 +72,11 @@
             <details class="questao-pesquisa">
             <summary><span class="numero-questao" aria-hidden="true"></span><span>Existem grupos de equipes ofensivamente semelhantes?</span></summary>
             <div class="conteudo-questao">
-            <p class="resposta-pesquisa">{% if pesquisa.ofensivos %}Os grupos {{ pesquisa.ofensivos|map(attribute='rotulo')|join(', ') }} ficaram acima da referência em pontos, assistências e cestas de três, simultaneamente.{% else %}Nenhum grupo se destacou simultaneamente em pontos, assistências e cestas de três pelos critérios adotados.{% endif %}</p>
+            <p class="resposta-pesquisa">{% if pesquisa.ofensivos|length == 1 %}O grupo {{ pesquisa.ofensivos[0].rotulo }} ficou acima da referência em pontos, assistências e cestas de três simultaneamente.{% elif pesquisa.ofensivos %}Os grupos {{ pesquisa.ofensivos|map(attribute='rotulo')|join(', ') }} ficaram acima da referência em pontos, assistências e cestas de três simultaneamente.{% else %}Nenhum grupo se destacou simultaneamente em pontos, assistências e cestas de três pelos critérios adotados.{% endif %}</p>
             {% if pesquisa.ofensivos %}
             <ul>
                 {% for grupo in pesquisa.ofensivos %}
-                <li>Grupo {{ grupo.rotulo }} ({{ grupo.quantidade }} equipes) — {{ '%.2f'|format(grupo.producao[0]) }} pontos, {{ '%.2f'|format(grupo.producao[1]) }} assistências e {{ '%.2f'|format(grupo.producao[2]) }} cestas de três por partida.</li>
+                <li>Grupo {{ grupo.rotulo }} ({{ grupo.quantidade }} {{ 'equipe' if grupo.quantidade == 1 else 'equipes' }}) — {{ '%.2f'|format(grupo.producao[0]) }} pontos, {{ '%.2f'|format(grupo.producao[1]) }} assistências e {{ '%.2f'|format(grupo.producao[2]) }} cestas de três por partida.</li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -121,7 +121,7 @@
             <details class="questao-pesquisa">
             <summary><span class="numero-questao" aria-hidden="true"></span><span>É possível identificar grupos equilibrados, ofensivos, defensivos ou com características atípicas?</span></summary>
             <div class="conteudo-questao">
-            <p class="resposta-pesquisa">{% if pesquisa.intermediarios %}Atendem ao critério de perfil intermediário: grupo(s) {{ pesquisa.intermediarios|map(attribute='rotulo')|join(', ') }}.{% elif pesquisa.mais_proximos %}Nenhum grupo atingiu o critério intermediário. O(s) grupo(s) {{ pesquisa.mais_proximos|map(attribute='rotulo')|join(', ') }} ficou(aram) relativamente mais próximo(s) da referência.{% else %}A configuração não oferece múltiplos perfis comparáveis para distinguir um grupo intermediário.{% endif %}</p>
+            <p class="resposta-pesquisa">{% if pesquisa.intermediarios|length == 1 %}O grupo {{ pesquisa.intermediarios[0].rotulo }} atende ao critério de perfil intermediário.{% elif pesquisa.intermediarios %}Os grupos {{ pesquisa.intermediarios|map(attribute='rotulo')|join(', ') }} atendem ao critério de perfil intermediário.{% elif pesquisa.mais_proximos|length == 1 %}Nenhum grupo atingiu o critério intermediário. O grupo {{ pesquisa.mais_proximos[0].rotulo }} foi o mais próximo da referência.{% elif pesquisa.mais_proximos %}Nenhum grupo atingiu o critério intermediário. Os grupos {{ pesquisa.mais_proximos|map(attribute='rotulo')|join(', ') }} foram os mais próximos da referência.{% else %}A configuração não oferece múltiplos perfis comparáveis para distinguir um grupo intermediário.{% endif %}</p>
             {% if pesquisa.mais_proximos %}
             <p>Entre os perfis mais próximos, o maior desvio entre as sete médias foi de <strong>{{ '%.2f'|format(pesquisa.mais_proximos[0].maior_desvio) }} DP</strong>.</p>
             {% endif %}
@@ -147,7 +147,7 @@
             <div class="conteudo-questao">
             {% set score = pesquisa.silhouette %}
             <p class="resposta-pesquisa">{% if score is none %}A configuração não permite avaliar a separação pela Silhouette.{% elif score < 0 %}A Silhouette negativa sugere que, em média, as equipes estão mais próximas de outro grupo do que do próprio.{% elif score < 0.25 %}Os grupos ajudam a descrever perfis, mas a Silhouette próxima de zero indica separação limitada, compatível com sobreposição.{% else %}O resultado sugere alguma separação interna e deve ser examinado junto à composição dos grupos.{% endif %}</p>
-            <p><strong>Silhouette {{ '%.4f'|format(score) if score is not none else 'N/D' }}</strong> · {{ n_grupos }} grupo(s) válido(s).</p>
+            <p><strong>Silhouette {{ '%.4f'|format(score) if score is not none else 'N/D' }}</strong> · {{ n_grupos }} {{ 'grupo válido' if n_grupos == 1 else 'grupos válidos' }}.</p>
             <p>As diferenças entre os grupos ajudam a interpretar estilos de produção por partida dentro da base.</p>
             <details class="grupo-pesquisa"><summary>Como interpretar a Silhouette</summary><p>A métrica compara a distância de cada equipe ao próprio grupo com a distância ao grupo alternativo mais próximo, no espaço das sete variáveis padronizadas. Valores próximos de zero indicam separação limitada. Uma diferença pequena entre pontuações descreve a amostra e não demonstra superioridade estatística. O DBSCAN exclui ruído da avaliação e requer pelo menos dois grupos válidos.</p><p>O agrupamento não mede ritmo, posses, qualidade do adversário ou desempenho defensivo completo.</p></details>
             </div>
