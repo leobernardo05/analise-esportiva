@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/clustering.css') }}">
 {% endblock %}
 {% block content %}
-{% from "perfis_partidas_clustering.html" import painel_grupo %}
+{% from "clustering/perfis_partidas.html" import painel_grupo %}
 <div class="cluster-page">
 <header class="cluster-cabecalho">
 <span class="cluster-etapa">Projeto 2 / Parte 3</span>
@@ -47,11 +47,11 @@
     <p>Esta configuração não produziu grupos válidos para descrever.</p>
     {% endif %}
     {% if pesquisa.ruido %}<details class="grupo-pesquisa"><summary>Equipes classificadas como ruído</summary><p>{{ pesquisa.ruido|join(', ') }}.</p></details>{% endif %}
-    {% include "maiores_medias_clustering.html" %}
+    {% include "clustering/maiores_medias.html" %}
 </section>
 
 {% set parte = 3 %}
-{% include "visualizador_clustering.html" %}
+{% include "clustering/visualizador.html" %}
 
 <section class="card" id="analise-critica">
     <h2>Investigar os padrões encontrados</h2>
@@ -164,12 +164,7 @@
         <div class="rolagem">{{ tabelas.equipes|safe }}</div><p class="nota">As estatísticas são médias por partida. A atribuição dos grupos usa médias padronizadas de sete variáveis. Os números identificam os grupos.</p>
     </div>
 </details>
-<details class="detalhe-resultado">
-    <summary id="dados-completos-grupos">Perfil médio dos grupos</summary>
-    <div class="conteudo-detalhe">
-        <div class="rolagem">{{ tabelas.perfis|safe }}</div>
-    </div>
-</details>
+{% with perfis=tabelas.perfis %}{% include "clustering/tabela_perfis.html" %}{% endwith %}
 <details class="detalhe-resultado">
     <summary>Comparação dos cinco algoritmos</summary>
     <div class="conteudo-detalhe">

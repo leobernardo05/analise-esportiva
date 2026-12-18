@@ -1,0 +1,37 @@
+.p3 .filtros { grid-template-columns: 1.3fr 1fr 1.25fr .65fr auto; margin-bottom: 18px; }
+.p3 .secao { overflow-wrap: anywhere; }
+.p3 h3 { font-size: 16px; margin: 20px 0 8px; }
+.p3 p { margin: 9px 0; }
+.p3 .dupla { display: grid; grid-template-columns: 2fr 3fr; gap: 24px; align-items: start; }
+.p3 .tabela-container { min-width: 0; margin: 16px 0; }
+.p3 th:first-child, .p3 td:first-child { max-width: 195px; white-space: normal; }
+.p3 fieldset { display: flex; flex-wrap: wrap; border: none; gap: 8px; padding: 0; margin: 15px 0; min-width: 0; }
+.p3 legend { font-weight: 700; margin-bottom: 8px; }
+.p3 fieldset label { display: flex; align-items: center; gap: 7px; padding: 9px 12px; cursor: pointer;
+    border: 1px solid var(--borda); border-radius: 9px; font-size: 13px; }
+.p3 label:has(input:checked) { background: var(--destaque-suave); border-color: #f1c6b7; }
+.p3 input { accent-color: var(--destaque); }
+.p3 details { border-top: 1px solid var(--borda); padding: 11px 0; }
+.p3 summary { color: var(--sidebar); cursor: pointer; font-weight: 700; }
+.p3 .nota-p3 { background: var(--destaque-suave); padding: 10px 15px; border-left: 3px solid var(--destaque); }
+.barras-p3 { margin: 16px 0; min-width: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.barras-p3 figcaption { font-weight: 750; margin-bottom: 12px; }
+.barras-p3 .barra, .barras-p3 .eixo { display: grid; grid-template-columns: 68px minmax(30px,1fr) 70px; align-items: center; gap: 6px; margin: 9px 0; }
+.barras-p3 .eixo { font-size: 11px; color: var(--secundario); grid-template-columns: 68px 1fr auto; }
+.barras-p3 .barra div { background: #edf1f6; border-radius: 4px; }
+.barras-p3 i { background: var(--azul); height: 14px; display: block; border-radius: 4px; }
+.barras-p3 .negativa { background: var(--destaque); }
+.barras-p3 strong { text-align: right; }
+@media(max-width:1150px) {
+    .p3 .filtros { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .p3 .dupla { grid-template-columns: minmax(0,1fr); gap: 0; }
+}
+@media(max-width:650px) {
+    .p3 .filtros { grid-template-columns: minmax(0,1fr); }
+    .p3 td:first-child,.p3 th:first-child { max-width: 140px; }
+    .p3 .apresentacao::after { display: none; }
+}
+
+.p3 table.criterios { width: 100%; }
+.p3 .criterios td, .p3 .criterios th { white-space: normal; text-align: left; }
+.p3 .criterios td:first-child { width: 22%; }

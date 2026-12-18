@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#182536">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8F%80%3C/text%3E%3C/svg%3E">
     <title>{% block title %}NBA Analytics | Game Insights{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_css %}{% endblock %}
@@ -78,6 +79,20 @@
         </div>
     </details>
 
+    <details class="nav-projeto" {% if request.blueprint == 'selecao' %}open{% endif %}>
+        <summary>
+            <span class="nav-numero">03</span>
+            <span class="nav-identidade">
+                <strong>Seleção de variáveis</strong>
+                <small>Associação e importância</small>
+            </span>
+        </summary>
+        <div class="nav-subitens">
+            {% for id, nome in [('visao','Visão geral'), ('individual','Ranking individual'), ('hibrido','Ranking híbrido'), ('diagnostico','Diagnóstico'), ('avaliacao','Avaliação preditiva'), ('metodologia','Metodologia')] %}
+            <a href="{{ url_for('selecao.pagina', _anchor=id) }}">{{ nome }}</a>
+            {% endfor %}
+        </div>
+    </details>
 </nav>
 
         <div class="sidebar-rodape">
@@ -105,6 +120,8 @@
         Projeto 2 &bull; Comparação de algoritmos
     {% elif request.path == '/clustering/equipes' %}
         Projeto 2 &bull; Perfis das equipes
+    {% elif request.blueprint == 'selecao' %}
+        Projeto 3 &bull; Seleção de variáveis
     {% else %}
         Game Insights
     {% endif %}
@@ -122,8 +139,11 @@
         <footer class="rodape">NBA Analytics &#183; Laborat&#243;rio de Ci&#234;ncia de Dados &#183; UFAPE</footer>
     </div>
     <script>
-        // Fecha o menu m&#243;vel depois de escolher uma se&#231;&#227;o.
         document.querySelectorAll(".sidebar-nav a").forEach(function(link) {
+            // Uma âncora local deve manter os filtros da análise em exibição.
+            if (link.hash && link.pathname === location.pathname) {
+                link.search = location.search;
+            }
             link.addEventListener("click", function() {
                 document.getElementById("menu-mobile").checked = false;
             });

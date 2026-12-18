@@ -1,0 +1,109 @@
+        {% if resumo_metodos is defined %}
+
+        <section class="secao" id="outliers">
+
+            <div class="secao-cabecalho">
+
+                <span class="secao-etiqueta">
+                    05 / DETECÇÃO DE ANOMALIAS
+                </span>
+
+                <h2>Detecção de outliers</h2>
+
+                <p class="descricao">
+                    Quantidade de partidas sinalizadas
+                    pelos métodos implementados.
+                </p>
+
+            </div>
+
+            <div class="cards cards-metodos">
+
+                {% for resultado in resumo_metodos %}
+
+                <div class="card">
+
+                    <span class="card-rotulo">
+                        {{ resultado.metodo }}
+                    </span>
+
+                    <strong class="card-valor">
+                        {{ resultado.quantidade }}
+                    </strong>
+
+                    <span class="card-nota">
+                        Partidas sinalizadas
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <p class="nota-metodologica">
+                Uma mesma partida pode ser identificada
+                por mais de um método. As contagens não
+                devem ser somadas como se representassem
+                partidas diferentes.
+            </p>
+
+            <h4 class="subtitulo-tabela">
+                Registros identificados
+            </h4>
+
+            {% if outliers is defined and outliers %}
+
+            <div class="tabela-container tabela-outliers">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Partida</th>
+                            <th>Data</th>
+                            <th>Variável</th>
+                            <th>Valor</th>
+                            <th>Detalhes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for registro in outliers %}
+
+                        <tr>
+                            <td>{{ registro.metodo }}</td>
+                            <td>{{ registro.partida }}</td>
+                            <td>{{ registro.data }}</td>
+                            <td>{{ registro.variavel }}</td>
+                            <td>{{ registro.valor }}</td>
+                            <td>{{ registro.detalhe }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="informacao">
+                Nenhuma anomalia foi registrada
+                para a equipe selecionada.
+            </div>
+
+            {% endif %}
+
+
+<h4 class="subtitulo-tabela">Como os métodos de detecção funcionam</h4>
+  <div class="tabela-container"><table><thead><tr><th>Método</th><th>Princípio</th></tr></thead><tbody>
+  {% for metodo, explicacao in metodos_explicacao %}<tr><td>{{ metodo }}</td><td>{{ explicacao }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+        {% endif %}

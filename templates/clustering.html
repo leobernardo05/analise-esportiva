@@ -13,7 +13,7 @@
 
 {% if erro %}<div class="erro">{{ erro }}</div>{% else %}
 <form class="painel" method="get" action="/clustering">
-{% include "seletor_equipe.html" %}
+{% include "compartilhado/seletor_equipe.html" %}
 <label>Quantidade de grupos (K)<select name="k">{% for valor in [2,3,4] %}<option value="{{valor}}" {% if valor == k %}selected{% endif %}>K = {{valor}}</option>{% endfor %}</select></label>
 <label>Variável para gráficos<select name="variavel">{% for codigo,nome in variaveis.items() %}<option value="{{codigo}}" {% if codigo == variavel %}selected{% endif %}>{{nome}}</option>{% endfor %}</select></label>
 <button type="submit">Analisar</button>
@@ -33,23 +33,14 @@
 <a class="link-evidencia" href="#grafico-comparacao">Ver comparação de K</a>
 </section>
 
-<section class="card" id="analise-critica">
-<h2>Evidências dos grupos de partidas</h2>
-{% include "perfis_partidas_clustering.html" %}
-{% include "maiores_medias_clustering.html" %}
-</section>
+{% include "clustering/evidencias.html" %}
 
 {% set parte = 1 %}
-{% include "visualizador_clustering.html" %}
+{% include "clustering/visualizador.html" %}
 
 <section class="card painel-aprofundamento" aria-labelledby="titulo-detalhes">
 <h2 id="titulo-detalhes">Tabelas e metodologia</h2>
-<details class="detalhe-resultado">
-    <summary id="dados-completos-grupos">Perfil médio dos grupos</summary>
-    <div class="conteudo-detalhe">
-        <div class="rolagem">{{ perfis|safe }}</div>
-    </div>
-</details>
+{% include "clustering/tabela_perfis.html" %}
 <details class="detalhe-resultado">
     <summary>Avaliação: K = 2, 3 ou 4?</summary>
     <div class="conteudo-detalhe">

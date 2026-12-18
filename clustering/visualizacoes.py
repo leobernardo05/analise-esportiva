@@ -1,26 +1,16 @@
 """Gráficos da comparação de clustering, usando apenas CSVs e Matplotlib."""
-from base64 import b64encode
-from io import BytesIO
-
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from compartilhado.graficos import plt, serializar_png
 import numpy as np
 import pandas as pd
 
-VARIAVEIS = {
-    "pontos": "Pontos", "rebotes_totais": "Rebotes",
-    "assistencias": "Assistências", "roubos_bola": "Roubos de bola",
-    "bloqueios": "Bloqueios", "faltas_pessoais": "Faltas",
-    "cestas_3_convertidas": "Cestas de três",
-}
+from .configuracao import VARIAVEIS
 
 
-def png(fig):
-    memoria = BytesIO()
-    fig.savefig(memoria, dpi=105, format="png", bbox_inches="tight", facecolor="white")
-    plt.close(fig)
-    return b64encode(memoria.getvalue()).decode("ascii")
+def png(fig, *, dpi=105):
+    try:
+        return serializar_png(fig, dpi=dpi, facecolor="white")
+    finally:
+        plt.close(fig)
 
 
 def desenhar(atr, perfil, variavel, comparacao):

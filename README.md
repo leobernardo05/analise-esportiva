@@ -1,11 +1,16 @@
 
 # 🏀 NBA Analytics — Game Insights
 
-### Análise Exploratória de Dados Esportivos | UFAPE — 2026.2
+### Ciência de dados esportivos | UFAPE — 2026.2
 
 **NBA Analytics — Game Insights** é um relatório interativo em Python e Flask sobre desempenho e agrupamentos na NBA, desenvolvido para o Laboratório de Ciência de Dados da UFAPE.
 
 O Projeto 1 descreve distribuições, compara equipes e investiga partidas atípicas. O Projeto 2 parte das mesmas sete estatísticas para agrupar partidas e equipes, e compara os perfis obtidos por cinco algoritmos.
+
+O **Projeto 3** seleciona variáveis históricas para prever estatísticas da próxima partida. A análise offline reúne Pearson, Spearman, significância, VIF, Informação Mútua, Random Forest e LASSO. Consulte os rankings individuais, o consenso e os diagnósticos em `/selecao-variaveis`.
+
+- [Metodologia e exemplo de execução do Projeto 3](docs/projeto3-metodologia.md)
+- [Rankings e estabilidade para Atlanta Hawks / PTS](docs/projeto3-resultados.md)
 
 O sistema funciona como um **relatório estatístico interativo**, reunindo resultados, gráficos, tabelas comparativas e interpretações em linguagem acessível.
 
@@ -18,7 +23,7 @@ https://github.com/leobernardo05/analise-esportiva
 
 **Hospedagem:** Vercel  
 **Framework:** Flask  
-**Produção verificada em 4 de dezembro de 2026:** branch `main`, commit `c121e93`. Para esta revisão do Projeto 2, use a execução local descrita abaixo.
+
 
 ---
 
@@ -64,7 +69,7 @@ O projeto utiliza as seguintes tecnologias:
 | NumPy | Operações numéricas |
 | SciPy | Análises estatísticas e KDE |
 | Matplotlib | Geração dos gráficos |
-| scikit-learn | Algoritmos de detecção de anomalias |
+| scikit-learn | Detecção de anomalias, clustering e seleção de variáveis offline |
 | PyOD | Métodos especializados de outliers |
 | Jinja2 | Renderização dinâmica dos templates |
 | HTML5 | Estrutura das páginas |
@@ -354,7 +359,12 @@ analise-esportiva/
 ├── explorar.py
 ├── qualidade.py
 │
+├── projeto1/                # Dados, estatísticas, interpretação, gráficos e rota inicial
+├── compartilhado/           # Caminhos e serialização PNG
 ├── clustering/              # Rotas, visualizações, interpretação e processamento offline
+├── projeto3_web.py          # Blueprint de consulta do Projeto 3
+├── selecao_variaveis/       # Preparação, métodos, estabilidade e ranking híbrido
+├── docs/                    # Metodologia e resultados do Projeto 3
 ├── tests/                   # Regressão com unittest
 │
 ├── metodos_outliers/
@@ -390,14 +400,15 @@ analise-esportiva/
 │   ├── clustering.html     # Parte 1 do Projeto 2
 │   ├── comparacao.html      # Parte 2 do Projeto 2
 │   ├── equipes.html         # Parte 3 do Projeto 2
-│   └── componentes compartilhados
+│   ├── projeto1/            # Seções do relatório exploratório
+│   ├── clustering/          # Painéis, tabelas e visualizador
+│   └── compartilhado/       # Seletor de equipe
 │
 ├── static/
 │   ├── css/
 │   │   ├── style.css
 │   │   └── clustering.css
-│   ├── js/visualizador-clustering.js
-│   └── imagens PNG de referência
+│   └── js/visualizador-clustering.js
 │
 ├── public/
 │   └── static/
@@ -415,7 +426,23 @@ analise-esportiva/
 
 **`app.py`**
 
-Arquivo principal do Flask. Gerencia os filtros, os cálculos descritivos, os gráficos e a renderização da página.
+Expõe a instância Flask, carrega os dados iniciais uma vez por processo, registra os escudos, mantém o endpoint `inicio` e conecta os três blueprints de clustering.
+
+**`projeto1/`**
+
+`rotas.py` valida os filtros e compõe a página. `dados.py` lê as partidas e os relatórios de outliers. `estatisticas.py` calcula os indicadores, `interpretacao.py` explica as medidas e detalha anomalias e `graficos.py` produz as três figuras.
+
+**`clustering/`**
+
+`web.py`, `comparacao.py` e `equipes.py` tratam requisições. `configuracao.py` reúne rótulos e filtros. `dados.py` lê os CSVs processados. `interpretacao.py` analisa os perfis e sintetiza as métricas. `graficos_kmeans.py`, `visualizacoes.py` e `graficos_equipes.py` desenham as figuras das três páginas. Apenas os módulos `processar_*` treinam modelos offline.
+
+**`compartilhado/`**
+
+`caminhos.py` resolve a raiz e os caminhos de dados. `graficos.py` configura o backend sem janela e serializa PNG em memória. Cada projeto mantém as opções de renderização próprias.
+
+**`selecao_variaveis/`**
+
+As funções de preparação, os métodos e os contratos de resultados são independentes do Flask. O servidor web não importa os modelos offline.
 
 **`analise_complementar.py`**
 
@@ -443,7 +470,14 @@ Define os estilos da interface Game Insights.
 
 **`public/static/css/style.css`**
 
-Cópia histórica para distribuição estática. O layout Flask gera a URL `/static/css/style.css` e o servidor local usa a folha em `static/css/`.
+O Flask local serve `static/css/style.css` em `/static/css/style.css`. A [Vercel publica arquivos de public/ pela CDN](https://vercel.com/docs/frameworks/backend/flask) nessa mesma URL. Edite apenas a fonte em `static/` e sincronize a cópia de publicação antes dos testes.
+
+```powershell
+Copy-Item static/css/*.css public/static/css/
+Copy-Item static/js/*.js public/static/js/
+```
+
+O teste de paridade detecta divergências. Uma futura etapa de build poderá gerar a cópia automaticamente após validação em preview. Mantenha os CSS e o JavaScript de publicação idênticos às fontes.
 
 ---
 
@@ -515,7 +549,7 @@ O repositório inclui os dados e os resultados processados necessários para exe
 | 2 — Comparação | `/clustering/comparar` | Compara K-Means, hierárquico, DBSCAN, GMM e espectral para as partidas de uma equipe. |
 | 3 — Perfis das equipes | `/clustering/equipes` | Agrupa as equipes por suas médias e responde às seis questões de pesquisa. |
 
-As três páginas usam os CSVs versionados em `data/processed/clustering/`. Após instalar `requirements.txt`, o comando `python app.py` inicia os dois projetos sem reprocessar modelos. Para avaliar esta entrega localmente, execute os comandos a partir da branch `feature/projeto-2-clustering` ou da cópia de código entregue.
+As três páginas usam os CSVs versionados em `data/processed/clustering/`. Após instalar `requirements.txt`, o comando `python app.py` inicia o painel sem reprocessar modelos.
 
 ### 8.5. Instalar dependências completas para análise
 
@@ -533,7 +567,26 @@ python -m clustering.processar_modelos
 python -m clustering.processar_equipes
 ```
 
-Esses comandos regeneram os CSVs do Projeto 2. Para apenas abrir a aplicação, use os CSVs versionados. Para executar a regressão local, rode `python -m unittest discover -s tests`.
+Esses comandos regeneram os CSVs do Projeto 2. Para apenas abrir a aplicação, use os CSVs versionados. Para verificar os três projetos, instale as dependências de análise e execute na raiz do repositório.
+
+```powershell
+python -m unittest discover -s tests -v
+git diff --check
+```
+
+Os testes usam o cliente Flask e os CSVs existentes. A execução dos métodos do Projeto 3 independe do servidor web.
+
+### Projeto 3 — seleção de variáveis
+
+O painel usa os arquivos prontos para 30 equipes e 18 alvos. Para regenerá-los no ambiente de análise, execute na raiz:
+
+~~~powershell
+python -m selecao_variaveis.processar --todos --processos 4
+python -m selecao_variaveis.avaliar
+python -m selecao_variaveis.auditar_lasso
+~~~
+
+A execução reaproveita combinações atuais. Consulte [metodologia e reprodução](docs/projeto3-metodologia.md) e [resultados de Atlanta](docs/projeto3-resultados.md).
 
 ### 8.6. Reprocessar dados
 
@@ -556,7 +609,7 @@ Os resultados são exportados para `data/processed/`.
 
 ## 9. Deploy na Vercel
 
-O endereço público está associado ao commit de produção identificado no início do README. A revisão do Projeto 2 foi validada localmente.
+A aplicação web serve os três projetos. O Projeto 3 consulta os arquivos JSON compactados em `data/processed/selecao/`.
 
 ### Endereço da aplicação
 

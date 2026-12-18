@@ -1,0 +1,218 @@
+        <section class="secao" id="estatisticas">
+
+            <div class="secao-cabecalho">
+                <span class="secao-etiqueta">
+                    03 / ANÁLISE DESCRITIVA
+                </span>
+                <h2>Estatísticas por equipe</h2>
+                <p class="descricao">
+                    Selecione uma equipe e uma variável
+                    para consultar os resultados.
+                </p>
+            </div>
+
+            <form method="GET"
+                  action="/"
+                  class="filtros">
+
+                {% include "compartilhado/seletor_equipe.html" %}
+
+                <div class="campo">
+
+                    <label for="variavel">Variável</label>
+
+                    <select name="variavel" id="variavel">
+
+                        {% if variaveis is mapping %}
+
+                            {% for codigo, nome in variaveis.items() %}
+
+                            <option value="{{ codigo }}"
+                                {% if codigo == variavel %}
+                                    selected
+                                {% endif %}>
+                                {{ nome }}
+                            </option>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            {% for codigo in variaveis %}
+
+                            <option value="{{ codigo }}"
+                                {% if codigo == variavel %}
+                                    selected
+                                {% endif %}>
+
+                                {{ nomes_variaveis[codigo] }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        {% endif %}
+
+                    </select>
+
+                </div>
+
+                <button type="submit" class="botao-primario">
+                    Atualizar análise
+                </button>
+
+            </form>
+
+            <div class="resultado-cabecalho">
+
+                <div>
+                    <span class="secao-etiqueta">
+                        EQUIPE SELECIONADA
+                    </span>
+                    <h3>{{ time }}</h3>
+                </div>
+
+                <span class="chip">
+                    {{ total_jogos_time
+                       if total_jogos_time is defined
+                       else total_partidas }}
+                    jogos registrados
+                </span>
+
+            </div>
+
+            <h4 class="subtitulo-tabela">
+                Medidas descritivas
+            </h4>
+
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variável</th>
+                            <th>Média</th>
+                            <th>Mediana</th>
+                            <th>Moda</th>
+                            <th>Desvio padrão</th>
+                            <th>Variância</th>
+                            <th>Mínimo</th>
+                            <th>Máximo</th>
+                            <th>Amplitude</th>
+                            <th>Q1</th>
+                            <th>Q3</th>
+                            <th>IQR</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in estatisticas %}
+                        <tr>
+                            <td><strong>{{ item.nome }}</strong></td>
+                            <td>{{ "%.2f"|format(item.media) }}</td>
+                            <td>{{ "%.2f"|format(item.mediana) }}</td>
+                            <td>{{ "%.2f"|format(item.moda) if item.moda is not none else "—" }}</td>
+                            <td>{{ "%.2f"|format(item.desvio) }}</td>
+                            <td>{{ "%.2f"|format(item.variancia) }}</td>
+                            <td>{{ "%.2f"|format(item.minimo) }}</td>
+                            <td>{{ "%.2f"|format(item.maximo) }}</td>
+                            <td>{{ "%.2f"|format(item.amplitude) }}</td>
+                            <td>{{ "%.2f"|format(item.q1) }}</td>
+                            <td>{{ "%.2f"|format(item.q3) }}</td>
+                            <td>{{ "%.2f"|format(item.iqr) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- INTERPRETAÇÃO DOS RESULTADOS -->
+<!-- PROJETO1_COMPLEMENTO_2026: explicações e fórmulas -->
+<div class="informacao">
+    <strong>Assimetria:</strong> coeficiente amostral ajustado de Fisher-Pearson,
+    calculado por <code>pandas.Series.skew()</code>:
+    <p>G₁ = n / [(n−1)(n−2)] × Σ [((xᵢ−x̄)/s)³], com s amostral.</p>
+    <p>Critério: |G₁| &lt; 0,5 aproximadamente simétrica; 0,5 ≤ |G₁| &lt; 1 moderada; |G₁| ≥ 1 forte.
+    Foi escolhido por ser padronizado, mas continua sensível a extremos.</p>
+    <p><strong>CV:</strong> CV = 100 × s / média (%); s é o desvio padrão amostral (n−1).
+    Como a estatística é uma contagem em escala de razão, o CV é aplicável quando a média é positiva e não está próxima de zero.
+    Médias pequenas, especialmente em roubos e bloqueios, exigem cautela.</p>
+    <p><strong>IQR:</strong> Q3 − Q1, usando <code>pandas.quantile()</code> com interpolação linear.
+    Limites de outliers: Q1 − 1,5×IQR e Q3 + 1,5×IQR.</p>
+</div>
+
+
+            <div class="interpretacao-resultados">
+
+                <h4 class="subtitulo-tabela">
+                    Interpretação dos resultados
+                </h4>
+
+                <p class="descricao">
+                    Análise da variável {{ nome_variavel }}
+                    para a equipe {{ time }}.
+                </p>
+
+                {% for interpretacao in interpretacoes %}
+
+                    <div class="interpretacao-item">
+                        <p>{{ interpretacao }}</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <p class="nota-metodologica">
+                Medidas calculadas para a equipe selecionada,
+                apresentadas com duas casas decimais.
+            </p>
+
+
+        <!-- COEFICIENTE DE ASSIMETRIA -->
+        <h4 class="subtitulo-tabela">
+            Análise de assimetria
+        </h4>
+
+        <p class="descricao">
+            Coeficiente de assimetria das variáveis
+            para a equipe {{ time }}.
+        </p>
+
+        <div class="tabela-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variável</th>
+                        <th>Coeficiente</th>
+                        <th>Direção</th>
+                        <th>Intensidade</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in assimetrias %}
+                    <tr>
+                        <td>{{ item.nome }}</td>
+
+                        <td>
+                            {% if item.coeficiente is not none %}
+                                {{ "%.3f"|format(item.coeficiente) }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.direcao }}</td>
+                        <td>{{ item.intensidade }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+
+        </section>
