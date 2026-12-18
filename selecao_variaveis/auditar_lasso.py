@@ -1,4 +1,4 @@
-﻿"""Experimento offline. Nunca altera a grade nem as classificações oficiais."""
+"""Experimento offline. Nunca altera a grade nem as classificações oficiais."""
 import gzip
 import json
 import warnings
@@ -12,7 +12,8 @@ from sklearn.preprocessing import StandardScaler
 from compartilhado.caminhos import ORIGINAL, PROCESSADOS
 from .dados import preparar_dados
 from .metodos.base_ml import divisoes, janela
-from .processar import PASTA, PRINCIPAIS
+from .arquivos import PASTA, carregar, conferir
+from .processar import PRINCIPAIS
 
 
 def alpha_max(z, y):
@@ -64,10 +65,11 @@ def main():
     df = pd.read_csv(ORIGINAL)
     saida = {}
     for time, codigo in df.groupby("TEAM_NAME").Team_ID.first().items():
+        itens = carregar(PASTA / f"{codigo}.json.gz", time)
         for alvo in PRINCIPAIS:
             chave = f"{codigo}-{alvo}"
-            with gzip.open(PASTA / (chave + ".json.gz")) as f:
-                parametros = json.load(f)["metodos"]["LASSO"]["parametros"]
+            d, _ = conferir(itens[alvo], time, alvo)
+            parametros = d["metodos"]["LASSO"]["parametros"]
             a = preparar_dados(df, time, alvo)
             fixa = comparar(a, parametros, False)
             if fixa["alpha"] != parametros["alpha"]:

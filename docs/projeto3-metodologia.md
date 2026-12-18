@@ -264,10 +264,10 @@ Sem dois rankings válidos o índice fica indefinido. O índice ignora trocas
 de ordem dentro do Top k. Os prefixos compartilham jogos e não são réplicas
 independentes. A análise descreve persistência, sem medir acurácia futura.
 
-## Etapa 4C — processamento e consulta
+## Etapa 6A — processamento e consulta
 
 A rota `/selecao-variaveis` cobre 30 equipes e 18 alvos quantitativos.
-Os 540 arquivos ocupam 3.134.008 bytes comprimidos. WL entra apenas como
+Os 30 arquivos consolidados ocupam 2.961.190 bytes no lote migrado. WL entra apenas como
 histórico de vitórias. Para reproduzir o lote no ambiente de análise, execute
 
 ~~~powershell
@@ -276,16 +276,36 @@ python -m selecao_variaveis.avaliar
 python -m selecao_variaveis.auditar_lasso
 ~~~
 
-Sem `--todos`, o primeiro comando processa os sete alvos originais.
-O catálogo é derivado dos arquivos existentes. Conclua e verifique a geração
-antes de disponibilizar um novo lote. Cada JSON gzip em data/processed/selecao
-é identificado por equipe e alvo. Inclui resultados, parâmetros, versões,
-corte, exclusões, VIF reduzido e estabilidade Top 3. O processador verifica
-assinatura do CSV, fontes de cálculo, gerador e versões das bibliotecas,
-identificação e quantidade de linhas. Grava em arquivo temporário e substitui
-após serialização. Informa progresso e falhas por equipe e alvo, retornando
-erro ao final se necessário. Repita o comando para retomar. A aplicação
-consulta somente os resultados pré-calculados. Não treina modelos em requisições.
+O primeiro comando produz o lote completo, incluindo a avaliação. Sem
+`--todos`, processa os sete alvos iniciais e verifica os demais já presentes.
+Cada processo atualiza uma equipe. Apenas combinações ausentes, corrompidas
+ou desatualizadas são recalculadas. Se o gzip inteiro estiver ilegível, os
+18 alvos são reconstruídos. Uma falha antes da substituição mantém o arquivo
+anterior intacto. Repita o comando para retomar. O segundo comando recalcula
+as avaliações do lote completo. O terceiro reproduz o estudo do LASSO.
+
+### Formato e integridade
+
+Cada `data/processed/selecao/<Team_ID>.json.gz` contém `Team_ID`, `equipe` e
+`alvos`. Para cada alvo, `resultado` conserva as linhas individuais, posições,
+parâmetros, versões, corte, exclusões, VIF e estabilidade. O bloco `avaliacao`
+inclui o desempenho e os diagnósticos complementares. A aplicação abre
+somente a equipe escolhida e calcula o consenso na consulta.
+
+A chave `avaliacao.origem` é SHA-256 do JSON lógico de `resultado`. A chave
+`sha256` cobre a avaliação completa, inclusive sua origem. Em ambos os casos
+usamos Python `json.dumps` com `sort_keys=True`, `ensure_ascii=False`,
+`allow_nan=False`, separadores compactos e UTF-8 sem BOM. A ordem das listas
+é preservada. A compressão e a ordem das chaves não afetam a verificação.
+A chave opcional `origem_legada` preserva o hash histórico do gzip para
+auditoria. O reaproveitamento também verifica a assinatura do CSV, código
+de cálculo, avaliação, híbrido e versões. O gerador grava um temporário
+no mesmo diretório e faz substituição atômica por equipe.
+
+Na migração de `96986e2`, comparamos integralmente 540 resultados e avaliações
+e as 120 configurações híbridas de dois a sete métodos por combinação.
+O lote anterior ocupava 3.207.125 bytes em 570 arquivos. O estudo separado
+`auditoria_lasso.json.gz` não integra essas contagens.
 
 ### Agregação das posições
 
@@ -311,10 +331,10 @@ acurácia. O Jaccard é descritivo e não pesa no consenso. A avaliação final 
 
 Em Cleveland/TOV, no prefixo de 33 jogos, Pearson para WL retornou
 p = 1,000000000000001. Antes do ajuste BH, valores acima de 1 em até
-oito epsilons de máquina são arredondados para 1. A assinatura anterior
-aceita em `compatibilidade.json` vale apenas para o par de versões registrado.
-O erro impedia a conclusão do cálculo. Os 210 arquivos de referência mantiveram
-seus hashes SHA-256. Cada avaliação guarda o hash do arquivo que lhe deu origem.
+oito epsilons de máquina são arredondados para 1. As assinaturas anteriores
+em `compatibilidade.json` são aceitas apenas para a versão auditada.
+O erro impedia a conclusão do cálculo. Na etapa 4C, os 210 arquivos de referência mantiveram seus hashes SHA-256.
+Na etapa 6A, o vínculo passou a usar o conteúdo lógico descrito acima.
 
 O Top 3 do consenso padrão de treino alimenta mínimos quadrados com intercepto.
 Exigimos posto completo após centralização. Mantemos coeficientes e seleção fixos.

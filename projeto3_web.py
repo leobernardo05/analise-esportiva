@@ -1,7 +1,4 @@
-﻿"""Consulta somente arquivos locais pré-calculados. Sem treinamento no servidor."""
-import gzip
-from hashlib import sha256
-import json
+"""Consulta somente arquivos locais pré-calculados. Sem treinamento no servidor."""
 import zlib
 
 from flask import Blueprint, current_app, render_template, request
@@ -30,17 +27,6 @@ TECNICAS = {
 PADRAO = ("Pearson", "Spearman", "Informação mútua", "Random Forest", "LASSO")
 
 
-def avaliacao(codigo, alvo, arquivo):
-    """Não misturar uma avaliação anterior com rankings regenerados."""
-    try:
-        with gzip.open(PROCESSADOS / "avaliacao" / f"{codigo}.json.gz") as f:
-            resultado = json.load(f)[alvo]
-        if resultado["origem"] == sha256(arquivo.read_bytes()).hexdigest():
-            return resultado
-    except (OSError, EOFError, zlib.error, ValueError, KeyError, TypeError):
-        return None
-
-
 def unidade(codigo):
     if codigo.endswith("_PCT") or codigo == "WL":
         return "proporção (0 a 1)"
@@ -48,17 +34,15 @@ def unidade(codigo):
 
 
 def catalogo():
-    disponiveis = {}
-    for arq in PASTA.glob("*.json.gz"):
-        codigo, _, alvo = arq.name.removesuffix(".json.gz").partition("-")
-        if codigo.isdigit() and alvo in NOMES and alvo != "WL":
-            disponiveis.setdefault(codigo, {})[alvo] = arq
-    return disponiveis
+    return {p.name.removesuffix(".json.gz"): p for p in PASTA.glob("*.json.gz")
+            if p.name.removesuffix(".json.gz").isdigit()}
 
 
-def ler(arquivo, equipe, alvo):
-    d = json.loads(gzip.decompress(arquivo.read_bytes()))
-    if (d["equipe"], d["alvo"]) != (equipe, alvo) or set(d["metodos"]) != set(TECNICAS):
+def ler(item, equipe, alvo):
+    from selecao_variaveis.arquivos import conferir
+
+    d, teste = conferir(item, equipe, alvo)
+    if set(d["metodos"]) != set(TECNICAS):
         raise ValueError("Resultados incompatíveis")
     obrigatorios = {"versoes", "jogos", "janela", "treino", "avaliacao", "fim_treino",
                     "removidas", "excluidas", "vif_final", "preditores"}
@@ -74,11 +58,12 @@ def ler(arquivo, equipe, alvo):
                 or any(not {"pos", "valor", "p", "q", "status", "motivo"}.issubset(r)
                        for r in m["linhas"])):
             raise ValueError("Resultado incompleto")
-    return d
+    return d, teste
 
 
 @bp_selecao.route("/selecao-variaveis")
 def pagina():
+    from selecao_variaveis.arquivos import carregar
     from selecao_variaveis.hibrido import VIF, VOTOS, combinar
 
     arquivos = catalogo()
@@ -90,8 +75,13 @@ def pagina():
     time = args.get("time", times[0])
     if time not in times:
         return render_template("selecao.html", erro="Equipe inválida ou sem resultados."), 400
-    opcoes = arquivos[ids[time]]
-    alvos = [a for a in NOMES if a in opcoes]
+    try:
+        opcoes = carregar(arquivos[ids[time]], time)
+        alvos = [a for a in NOMES if a != "WL" and a in opcoes]
+        if not alvos:
+            raise ValueError("Sem alvos")
+    except (OSError, EOFError, zlib.error, TypeError, ValueError, KeyError):
+        return render_template("selecao.html", erro="Resultado offline indisponível ou incompleto.")
     alvo = args.get("alvo", alvos[0])
     metodo = args.get("metodo", "Pearson")
     top = args.get("top", "5")
@@ -100,7 +90,7 @@ def pagina():
             or set(escolhidos) - set(TECNICAS)):
         return render_template("selecao.html", erro="Filtro inválido ou combinação indisponível."), 400
     try:
-        d = ler(opcoes[alvo], time, alvo)
+        d, teste = ler(opcoes[alvo], time, alvo)
     except (OSError, EOFError, zlib.error, TypeError, ValueError, KeyError, AttributeError):
         return render_template("selecao.html", erro="Resultado offline indisponível ou incompleto.")
     metodos = d["metodos"]
@@ -122,7 +112,7 @@ def pagina():
     unidade_metrica = {"LASSO": f"{unidade_alvo} por DP de X", "Informação mútua": "nats",
                        "Random Forest": "fração da importância"}.get(metodo, "adimensional")
     return render_template("selecao.html", time=time, times=times, alvo=alvo, alvos=alvos,
-                           avaliacao=avaliacao(ids[time], alvo, opcoes[alvo]), unidade=unidade,
+                           avaliacao=teste, unidade=unidade,
                            unidade_alvo=unidade_alvo, unidade_metrica=unidade_metrica,
                            top=top, metodo=metodo, nomes=NOMES, tecnicas=TECNICAS, dados=d,
                            metodos=metodos, votos=VOTOS, escolhidos=escolhidos, h=h, aviso=aviso,

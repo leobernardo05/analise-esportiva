@@ -1,19 +1,15 @@
-﻿"""Avaliação complementar congelada. Não escolhe método, tamanho do Top ou penalização."""
-import gzip
-from hashlib import sha256
-import json
+"""Avaliação complementar congelada. Não escolhe método, tamanho do Top ou penalização."""
 from itertools import combinations
 
 import numpy as np
 import pandas as pd
 
-from compartilhado.caminhos import ORIGINAL, PROCESSADOS
+from compartilhado.caminhos import ORIGINAL
 from .dados import ESTATISTICAS, preparar_dados
 from .hibrido import combinar
-from .processar import PASTA, assinatura, valido
+from .arquivos import PASTA, carregar, conferir, empacotar, gravar
 
 METODOS = ("Pearson", "Spearman", "Informação mútua", "Random Forest", "LASSO")
-DESTINO = PROCESSADOS / "avaliacao"
 
 
 def metricas(y, estimado):
@@ -64,27 +60,23 @@ def verificar_estabilidade(metodos):
 
 
 def main():
+    from .processar import assinatura, valido
+
     df = pd.read_csv(ORIGINAL)
     chave, _ = assinatura()
-    DESTINO.mkdir(exist_ok=True)
     for equipe, codigo in df.groupby("TEAM_NAME").Team_ID.first().items():
-        resultados = {}
+        arquivo = PASTA / f"{codigo}.json.gz"
+        itens = carregar(arquivo, equipe)
         for alvo in ESTATISTICAS:
-            arq = PASTA / f"{codigo}-{alvo}.json.gz"
-            if not valido(arq, equipe, alvo, chave):
-                raise ValueError(f"Regenerar {arq}")
-            bruto = arq.read_bytes()
-            d = json.loads(gzip.decompress(bruto))
+            if not valido(itens.get(alvo), equipe, alvo, chave):
+                raise ValueError(f"Regenerar {equipe}/{alvo} com processar --todos")
+            d, anterior = conferir(itens[alvo], equipe, alvo)
             verificar_estabilidade(d["metodos"])
-            a = preparar_dados(df, equipe, alvo)
-            resultado = avaliar(a, d["metodos"])
-            resultado["origem"] = sha256(bruto).hexdigest()
-            resultados[alvo] = resultado
-        destino = DESTINO / f"{codigo}.json.gz"
-        temp = destino.with_suffix(".tmp")
-        temp.write_bytes(gzip.compress(json.dumps(resultados, allow_nan=False).encode(), mtime=0))
-        temp.replace(destino)
-        print(equipe, len(resultados), flush=True)
+            teste = avaliar(preparar_dados(df, equipe, alvo), d["metodos"])
+            if teste != {k: v for k, v in anterior.items() if k != "origem"}:
+                itens[alvo] = empacotar(d, teste)
+        gravar(arquivo, equipe, itens)
+        print(equipe, len(itens), flush=True)
 
 
 if __name__ == "__main__":

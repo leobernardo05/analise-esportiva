@@ -1,7 +1,7 @@
-﻿"""Execute python -m selecao_variaveis.processar na raiz do projeto."""
+"""Execute python -m selecao_variaveis.processar na raiz do projeto."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-import gzip
+import zlib
 from hashlib import sha256
 from functools import lru_cache
 from importlib.metadata import version
@@ -9,15 +9,16 @@ import json
 import os
 from pathlib import Path
 
-from compartilhado.caminhos import ORIGINAL, PROCESSADOS
+from compartilhado.caminhos import ORIGINAL
+from .arquivos import PASTA, carregar, conferir, empacotar, gravar
 
-PASTA = PROCESSADOS / "selecao"
 PRINCIPAIS = ("PTS", "REB", "AST", "STL", "BLK", "PF", "FG3M")
 
 
 def assinatura():
     raiz = Path(__file__).parent
-    fontes = [raiz / nome for nome in ("dados.py", "resultados.py", "estabilidade.py", "processar.py")]
+    fontes = [raiz / nome for nome in ("dados.py", "resultados.py", "estabilidade.py", "processar.py",
+                                      "avaliar.py", "hibrido.py")]
     h = sha256(ORIGINAL.read_bytes().replace(b"\r\n", b"\n"))
     for p in fontes + sorted((raiz / "metodos").glob("*.py")):
         h.update(p.read_bytes().replace(b"\r\n", b"\n"))
@@ -55,18 +56,6 @@ def calcular(equipe, alvo, chave, versoes):
                 vif_final={r.variavel:r.valor_metrica for r in vif(reduzida)}, metodos=metodos)
 
 
-def gerar(caminho, equipe, alvo, chave, versoes):
-    from threadpoolctl import threadpool_limits
-    import numpy
-    import scipy.linalg
-    with threadpool_limits(limits=1):
-        resultado = calcular(equipe, alvo, chave, versoes)
-    bruto = json.dumps(resultado, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    temporario = caminho.with_suffix(".tmp")
-    temporario.write_bytes(gzip.compress(bruto.encode(), mtime=0))
-    temporario.replace(caminho)
-
-
 @lru_cache
 def assinaturas_anteriores(chave):
     # Apenas pares auditados de versões que preservam todos os casos já válidos.
@@ -74,15 +63,45 @@ def assinaturas_anteriores(chave):
     return json.loads(mapa.read_text(encoding="utf-8")).get(chave, [])
 
 
-def valido(arquivo, equipe, alvo, chave):
+def valido(item, equipe, alvo, chave):
     try:
-        d = json.loads(gzip.decompress(arquivo.read_bytes()))
+        d, _ = conferir(item, equipe, alvo)
         compativel = d["assinatura"] == chave or d["assinatura"] in assinaturas_anteriores(chave)
-        return (compativel and d["equipe"] == equipe and d["alvo"] == alvo
-                and len(d["metodos"]) == 8 and all(len(m["linhas"]) == d["preditores"]
-                for m in d["metodos"].values()))
-    except (OSError, EOFError, ValueError, KeyError, TypeError):
+        return (compativel and len(d["metodos"]) == 8 and all(
+            len(m["linhas"]) == d["preditores"] for m in d["metodos"].values()))
+    except (ValueError, KeyError, TypeError, AttributeError):
         return False
+
+
+def atualizar(arquivo, equipe, alvos, chave, versoes):
+    import pandas as pd
+    from threadpoolctl import threadpool_limits
+    from .avaliar import avaliar, verificar_estabilidade
+    from .dados import ESTATISTICAS, preparar_dados
+
+    try:
+        itens = carregar(arquivo, equipe)
+    except FileNotFoundError:
+        itens = {}
+    except (EOFError, OSError, zlib.error, ValueError, KeyError, TypeError):
+        # Um contêiner ilegível exige a reconstrução completa da equipe.
+        itens = {}
+        alvos = ESTATISTICAS
+    pendentes = [a for a in dict.fromkeys((*alvos, *itens))
+                 if not valido(itens.get(a), equipe, a, chave)]
+    if pendentes:
+        df = pd.read_csv(ORIGINAL)
+        with threadpool_limits(limits=1):
+            for alvo in pendentes:
+                try:
+                    d = calcular(equipe, alvo, chave, versoes)
+                    verificar_estabilidade(d["metodos"])
+                    teste = avaliar(preparar_dados(df, equipe, alvo), d["metodos"])
+                    itens[alvo] = empacotar(d, teste)
+                except Exception as exc:
+                    raise RuntimeError(f"{equipe}/{alvo} — {exc}") from exc
+        gravar(arquivo, equipe, itens)
+    return len(pendentes)
 
 
 def main():
@@ -98,25 +117,18 @@ def main():
     PASTA.mkdir(exist_ok=True)
     times = pd.read_csv(ORIGINAL).groupby("TEAM_NAME").Team_ID.first()
     chave, versoes = assinatura()
-    tarefas = {}
     erros = 0
     with ProcessPoolExecutor(args.processos) as pool:
-        for equipe, codigo in times.items():
-            for alvo in alvos:
-                arq = PASTA / f"{codigo}-{alvo}.json.gz"
-                if not valido(arq, equipe, alvo, chave):
-                    tarefas[pool.submit(gerar, arq, equipe, alvo, chave, versoes)] = (equipe, alvo)
-        print(f"{len(times)*len(alvos)-len(tarefas)} reutilizados", flush=True)
-        for i, tarefa in enumerate(as_completed(tarefas), 1):
+        tarefas = {pool.submit(atualizar, PASTA / f"{codigo}.json.gz", equipe,
+                               alvos, chave, versoes): equipe for equipe, codigo in times.items()}
+        for tarefa in as_completed(tarefas):
             try:
-                tarefa.result()
-                estado = "OK"
+                print(tarefas[tarefa], tarefa.result(), "recalculados", flush=True)
             except Exception as exc:
-                estado = f"FALHA {exc!r}"
                 erros += 1
-            print(f"{i}/{len(tarefas)}", *tarefas[tarefa], estado, flush=True)
+                print(tarefas[tarefa], "FALHA", repr(exc), flush=True)
     if erros:
-        raise SystemExit(f"{erros} combinações falharam")
+        raise SystemExit(f"{erros} equipes com falhas")
 
 
 if __name__ == "__main__":

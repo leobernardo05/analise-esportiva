@@ -2,6 +2,9 @@
 {% block title %}Seleção de variáveis | NBA Analytics{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/selecao.css') }}">{% endblock %}
 {% macro num(x) -%}{{ ('%.4f'|format(x))|replace('.', ',') if x is not none else '—' }}{%- endmacro %}
+{% macro historico(var) -%}{{ nomes[var] }} ({{ var }}){%- endmacro %}
+{% macro sentido(valor) -%}{{ 'positiva' if valor > 0 else 'negativa' if valor < 0 else 'nula' }}{%- endmacro %}
+{% macro variacao(delta) -%}{{ 'reduziu' if delta < 0 else 'aumentou' if delta > 0 else 'manteve' }}{%- endmacro %}
 {% macro grafico(lista, chave, titulo, unidade) %}
 {% set escala = 1 if chave == 'nota' else (lista|map(attribute=chave)|map('abs')|max or 1) %}
 <figure class="barras-p3">
@@ -26,7 +29,7 @@
 <section class="apresentacao" id="visao">
     <span class="sobretitulo">PROJETO 3 / SELEÇÃO DE VARIÁVEIS</span>
     <h2>{{ nomes[alvo] }} na próxima partida</h2>
-    <p>Para {{ time }}, queremos prever {{ nomes[alvo]|lower }} ({{ alvo }}) no próximo jogo. A unidade do alvo é {{ unidade_alvo }}. Cada variável independente resume uma estatística dos {{ dados.janela }} jogos anteriores.</p>
+    <p>Quais médias dos {{ dados.janela }} jogos anteriores ajudam a estimar {{ nomes[alvo]|lower }} ({{ alvo }}) para {{ time }}? Medida em {{ unidade_alvo }}.</p>
 </section>
 <section class="secao">
 <form class="filtros" id="filtros-p3" method="get">
@@ -45,29 +48,61 @@
 <div class="card"><span class="card-rotulo">{{ label }}</span><strong class="card-valor">{{ valor }}</strong><span class="card-nota">{{ nota }}</span></div>
 {% endfor %}
 </div>
+{% set estado = metodos[metodo].estabilidade %}
+{% set pearson = metodos.Pearson.linhas|selectattr('pos')|first %}
+{% set lider = h.linhas|first %}
+{% set evidencias = metodos.Condicional.linhas|selectattr('pos')|list %}
+{% set significativas = evidencias|selectattr('q','le',0.05)|list %}
+<div class="sintese">
+<h3>O que os dados mostram para {{ time }} · {{ alvo }}</h3>
+<dl>
+<dt>Consenso</dt>
+<dd>{% if lider %}
+<strong>{{ historico(lider.var) }}</strong> lidera o híbrido e aparece no Top {{ top }} de {{ lider.recorrencia }} das {{ h.ativos|length }} listas ativas.
+{% if h.linhas|length > 1 %}Em seguida, {% for r in h.linhas[1:3] %}{{ historico(r.var) }}{{ ' e ' if not loop.last }}{% endfor %}.{% endif %}
+{% else %}Sem consenso calculável. São necessários pelo menos dois métodos com candidatos.{% endif %}</dd>
+<dt>Associação</dt>
+<dd>{% if pearson %}A maior correlação linear em módulo é {{ sentido(pearson.valor) }} e {{ pearson.status }} para {{ historico(pearson.var) }} (r = {{ num(pearson.valor) }}).{% else %}Pearson não pôde ser calculado.{% endif %}
+{% if significativas %}Com os demais históricos no modelo, {{ significativas|map(attribute='var')|join(', ') }} {{ 'atinge' if significativas|length == 1 else 'atingem' }} o nível de 5% após ajuste.
+{% elif evidencias %}Nenhum dos {{ evidencias|length }} históricos testados apresentou evidência suficiente a 5% na análise condicional.
+{% else %}A análise condicional ficou indisponível.{% endif %}</dd>
+<dt>Estabilidade</dt>
+<dd>{{ tecnicas[metodo][0] }} · {% if estado.jaccard is none %}faltaram listas válidas para comparar o Top 3 entre períodos.
+{% else %}o Top 3 {{ 'foi instável' if estado.jaccard < 0.5 else 'teve sobreposição média de pelo menos 50%' }} nas janelas de treino (Jaccard de {{ num(estado.jaccard) }}).{% endif %}</dd>
+{% if avaliacao %}
+<dt>Teste final</dt>
+<dd>Em {{ avaliacao.n }} jogos, a regressão do híbrido padrão
+{% set mae = avaliacao.modelo.mae - avaliacao.referencia.mae %}
+{% set rmse = avaliacao.modelo.rmse - avaliacao.referencia.rmse %}
+{% if mae < 0 and rmse < 0 %}superou a média móvel nos dois erros (MAE e RMSE).
+{% elif mae > 0 and rmse > 0 %}teve erros maiores que a média móvel em MAE e RMSE.
+{% else %}{{ variacao(mae) }} o erro absoluto médio (MAE) e {{ variacao(rmse) }} a raiz do erro quadrático médio (RMSE) em relação à média móvel.{% endif %}</dd>
+{% endif %}
+</dl>
+</div>
 </section>
 <section class="secao" id="individual">
 <span class="secao-etiqueta">01 / {{ time }} · {{ alvo }}</span>
 <h2>{{ tecnicas[metodo][0] }} · Top {{ top }}</h2>
-<p>{{ tecnicas[metodo][2] }}</p>
-<p class="descricao">{{ metodos[metodo].criterio }}. {% if metodo==diagnostico %}Ordem diagnóstica de menor redundância.{% elif sig %}Quanto menor o p ajustado, maior a evidência contra a hipótese nula. A associação não comprova utilidade preditiva.{% elif metodo in ['Pearson','Spearman'] %}Valores absolutos abaixo de 0,30 são fracos e a partir de 0,70 são fortes.{% endif %}</p>
 {% if linhas %}
 {% set primeiro=linhas[0] %}
-{% set estado=metodos[metodo].estabilidade %}
-<p><strong>{{ nomes[primeiro.var] }} ({{ primeiro.var }})</strong>
-{% if sig %}tem o menor p ajustado ({{ num(primeiro.q) }}), com p bruto de {{ num(primeiro.p) }}. {{ 'Há evidência pelo critério de 5%.' if primeiro.q <= 0.05 else 'Mesmo a primeira posição não atingiu o nível de 5%.' }}
-{% elif metodo in ['Pearson','Spearman'] %}tem a maior magnitude de associação {{ 'linear' if metodo=='Pearson' else 'monotônica' }}. A relação é {{ primeiro.status }} e {{ 'positiva' if primeiro.valor > 0 else 'negativa' if primeiro.valor < 0 else 'nula' }} ({{ num(primeiro.valor) }}). O p ajustado de {{ num(primeiro.q) }} {{ 'atinge' if primeiro.q <= 0.05 else 'não atinge' }} o nível de 5%.
+
+<p><strong>Histórico de {{ nomes[primeiro.var]|lower }} ({{ primeiro.var }})</strong>
+{% if sig %}tem o menor p ajustado ({{ num(primeiro.q) }}) {{ "após considerar os outros preditores" if metodo=="Condicional" else "na análise individual" }}. {{ 'Há evidência pelo critério de 5%.' if primeiro.q <= 0.05 else 'Mesmo a primeira posição não atingiu o nível de 5%.' }}
+{% elif metodo in ['Pearson','Spearman'] %}lidera em associação {{ 'linear' if metodo=='Pearson' else 'monotônica' }}. A relação é {{ primeiro.status }} e {{ sentido(primeiro.valor) }} ({{ num(primeiro.valor) }}). Com p ajustado de {{ num(primeiro.q) }}, {{ 'há' if primeiro.q <= 0.05 else 'não há' }} evidência suficiente dessa associação a 5%.
 {% elif metodo==diagnostico %}tem o menor VIF ({{ num(primeiro.valor) }}). Classificação de redundância · {{ primeiro.status }}. Isso não mede importância para prever {{ alvo }}.
-{% elif metodo=='Random Forest' %}recebe a maior parcela da redução de impureza no ajuste ({{ num(100*primeiro.valor) }}%). Esse valor não é uma porcentagem de acertos.
-{% elif metodo=='Informação mútua' %}tem a maior dependência estimada ({{ num(primeiro.valor) }} nats). Essa medida não distingue aumentos de quedas.
+{% elif metodo=='Random Forest' %}responde por {{ num(100*primeiro.valor) }}% da redução de impureza nas árvores. Essa parcela mede a contribuição nas divisões do treino, sem indicar a taxa de acertos.
+{% elif metodo=='Informação mútua' %}tem a maior dependência estimada ({{ num(primeiro.valor) }} nats). A informação mútua capta inclusive relações não lineares, sem indicar a direção.
 {% else %}tem o maior coeficiente ativo em módulo. Um desvio padrão a mais nesse histórico corresponde a uma variação estimada de {{ num(primeiro.valor) }} em {{ unidade_alvo }}, mantendo as demais variáveis fixas.
 {% endif %}
-O Top 3 foi {{ 'instável' if estado.status=='instável' else 'comparável com sobreposição de pelo menos 50%' if estado.jaccard is not none else 'insuficiente para comparar janelas' }}{% if estado.jaccard is not none %} (Jaccard {{ num(estado.jaccard) }}){% endif %}.</p>
+</p>
 <div class="dupla">
 {{ grafico(linhas[:top], 'medida', 'Preditores por ' ~ tecnicas[metodo][1], unidade_metrica) }}
 <div class="tabela-container"><table id="ranking-individual">
-<thead><tr><th>Histórico</th><th>Pos.</th><th>{{ tecnicas[metodo][1] }}</th>{% if sig %}<th>p bruto</th><th>{{ 'β' if metodo=='Condicional' else 'r' }}</th>{% elif metodo in ['Pearson','Spearman'] %}<th>p ajustado</th>{% endif %}<th>Status</th></tr></thead>
-<tbody>{% for r in linhas[:top] %}<tr><td>{{ nomes[r.var] }} ({{ r.var }})</td><td>{{ r.pos }}</td><td>{{ num(r.medida) }}</td>{% if sig %}<td>{{ num(r.p) }}</td><td>{{ num(r.valor) }}</td>{% elif metodo in ['Pearson','Spearman'] %}<td>{{ num(r.q) }}</td>{% endif %}<td>{{ r.status }}</td></tr>{% endfor %}</tbody>
+<thead><tr><th>Histórico</th><th>Pos.</th><th>{{ tecnicas[metodo][1] }}</th></tr></thead>
+<tbody>{% for r in linhas[:top] %}
+<tr><td>{{ historico(r.var) }}</td><td>{{ r.pos }}</td><td>{{ num(r.medida) }}</td></tr>
+{% endfor %}</tbody>
 </table></div></div>
 {% endif %}
 {% if linhas|length < top %}<p class="nota-p3">{{ linhas|length }} de {{ top }} posições disponíveis. {{ (metodos[metodo].linhas|rejectattr('pos')|first).motivo if linhas|length < dados.preditores else 'Todos os preditores válidos já foram exibidos.' }}</p>{% endif %}
@@ -79,10 +114,23 @@ O Top 3 foi {{ 'instável' if estado.status=='instável' else 'comparável com s
 <div class="barra"><b>Zerados</b><div><i></i></div><strong>{{ dados.preditores }}</strong></div><small>Azul · quantidade por estado.</small>
 </figure>
 {% endif %}
-{% if metodo=='LASSO' %}<p>{{ 'Nenhum coeficiente ativo.' if not linhas and metodos[metodo].linhas[0].status=='eliminada' }} Alpha selecionado = {{ num(metodos[metodo].parametros.get('alpha')) }}. {% if metodos.LASSO.parametros.get('alpha') == 100 %}O teto da grade foi escolhido. Penalizações diferentes podem prever a mesma média e o desempate favorece a maior.{% endif %} {{ metodos[metodo].parametros.get('sem_convergencia',[])|length }} candidatos sem convergência em pelo menos uma divisão.</p>{% endif %}
-<details><summary>Consultar todos os preditores e justificativas</summary>
-{% for r in metodos[metodo].linhas %}<p><b>{{ nomes[r.var] }} ({{ r.var }}) · {{ r.status }}</b> · {{ tecnicas[metodo][1] if not sig else ("β" if metodo=="Condicional" else "r") }} = {{ num(r.valor) }}{% if sig %} · p ajustado {{ num(r.q) }}{% endif %} — {{ r.motivo }}</p>{% endfor %}</details>
+{% if metodo=='LASSO' and not linhas and metodos.LASSO.linhas[0].status=='eliminada' %}
+<p>Nenhum coeficiente ativo. Com a penalização escolhida, a previsão se reduz à média de treino. Isso não descarta uma possível associação em outra amostra.</p>
+{% endif %}
+<details><summary>Todos os preditores e justificativas</summary>
+{% for r in metodos[metodo].linhas %}
+<p><b>{{ historico(r.var) }} · {{ r.status }}</b> · {{ tecnicas[metodo][1] if not sig else ("β" if metodo=="Condicional" else "r") }} = {{ num(r.valor) }}
+{% if r.p is not none %} · p bruto {{ num(r.p) }} · p ajustado {{ num(r.q) }}{% endif %} — {{ r.motivo }}</p>
+{% endfor %}
+</details>
 <details><summary>Critérios de classificação de {{ tecnicas[metodo][0] }}</summary>
+<p>{{ tecnicas[metodo][2] }}</p>
+{% if sig %}<p>Um p ajustado de até 0,05 indica evidência contra a hipótese nula após corrigir os testes múltiplos. Isso não garante previsão precisa.</p>
+{% elif metodo in ['Pearson','Spearman'] %}<p>Em módulo, valores abaixo de 0,30 são fracos e a partir de 0,70 são fortes.</p>
+{% elif metodo=='LASSO' %}
+{% set params = metodos.LASSO.parametros %}
+<p>Alpha selecionado = {{ num(params.get('alpha')) }}. {% if params.get('alpha') == 100 %}O teto da grade foi escolhido. Penalizações diferentes podem prever a mesma média e o desempate favorece a maior.{% endif %} {{ params.get('sem_convergencia',[])|length }} candidatos sem convergência em pelo menos uma divisão.</p>
+{% endif %}
 <div class="tabela-container"><table class="criterios"><thead><tr><th>Critério</th><th>Regra aplicada</th></tr></thead><tbody>
 <tr><td>Ordem</td><td>{{ metodos[metodo].criterio }}. {{ 'Decrescente em módulo.' if metodo in ['Pearson','Spearman'] }}</td></tr>
 <tr><td>Escala</td><td>{{ tecnicas[metodo][1] }} · {{ unidade_metrica }}. {% if metodo=='Condicional' %}β em {{ unidade_alvo }} por unidade original do preditor.{% endif %}</td></tr>
@@ -93,7 +141,7 @@ O Top 3 foi {{ 'instável' if estado.status=='instável' else 'comparável com s
 <section class="secao" id="hibrido">
 <span class="secao-etiqueta">02 / CONSENSO ENTRE MÉTODOS</span>
 <h2>Ranking híbrido · Top {{ top }}</h2>
-<p>Escolha ao menos dois métodos. O híbrido combina posições relativas das listas completas, com peso igual por método ativo. Pearson e Spearman podem repetir parte da mesma evidência. Consenso não garante menor erro em novos jogos.</p>
+<p>Escolha pelo menos dois métodos. Cada lista ativa tem o mesmo peso. Pearson e Spearman podem repetir evidências. Concordância não garante menor erro em novos jogos.</p>
 <fieldset><legend>Métodos participantes</legend>
 {% for m in votos %}<label><input type="checkbox" name="comparar" value="{{ m }}" form="filtros-p3" {% if m in escolhidos %}checked{% endif %}> {{ tecnicas[m][0] }}</label>{% endfor %}
 </fieldset>
@@ -102,14 +150,24 @@ O Top 3 foi {{ 'instável' if estado.status=='instável' else 'comparável com s
 {% if h.vazios %}<p class="nota-p3">Sem candidatos em {{ h.vazios|join(', ') }}. A média considera apenas os métodos ativos ({{ h.ativos|length }}).</p>{% endif %}
 {% if h.linhas %}
 <p>Listas ativas ({{ h.ativos|length }}) · {{ h.ativos|join(', ') }}.</p>
-{% set lider=h.linhas[0] %}
-<p><strong>{{ nomes[lider.var] }} ({{ lider.var }})</strong> aparece no Top {{ top }} de {{ lider.recorrencia }} dos {{ h.ativos|length }} métodos ativos. {% if lider.recorrencia == h.ativos|length %}Todos incluem essa variável entre as primeiras posições.{% else %}As listas divergem sobre a presença da líder entre as primeiras posições.{% endif %}</p>
+<p>{% for r in h.linhas[:3] %}<strong>{{ r.var }}</strong> no Top {{ top }} em {{ r.recorrencia }}/{{ h.ativos|length }} listas{{ '. ' if loop.last else ' · ' }}{% endfor %}
+{% for m in h.ativos if lider.posicoes.get(m, top+1) > top %}
+{{ 'A líder ficou fora do Top ' ~ top ~ ' em ' if loop.first }}{{ tecnicas[m][0] }}{{ '.' if loop.last else ', ' }}
+{% else %}Todos os métodos ativos incluem a líder no Top {{ top }}.{% endfor %}</p>
 {{ grafico(h.linhas[:top], 'nota', 'Concordância por preditor', 'pontuação') }}
 <div class="tabela-container"><table id="ranking-hibrido">
-<thead><tr><th>Histórico</th><th>Pos.</th><th>Nota</th><th>Votos</th><th>No Top {{ top }}</th>{% for m in h.ativos %}<th>{{ tecnicas[m][0] }}</th>{% endfor %}<th>VIF · alerta</th></tr></thead>
-<tbody>{% for r in h.linhas[:top] %}<tr><td>{{ nomes[r.var] }} ({{ r.var }})</td><td>{{ r.pos }}</td><td>{{ num(r.nota) }}</td><td>{{ r.posicoes|length }}/{{ h.ativos|length }}</td><td>{{ r.recorrencia }}/{{ h.ativos|length }}</td>{% for m in h.ativos %}<td>{{ r.posicoes.get(m,'—') }}</td>{% endfor %}<td>{{ num(vif[r.var].valor) }} · {{ vif[r.var].status }}</td></tr>{% endfor %}</tbody>
+<thead><tr><th>Histórico</th><th>Pos.</th><th>Nota</th><th>Votos</th><th>No Top {{ top }}</th></tr></thead>
+<tbody>{% for r in h.linhas[:top] %}<tr><td>{{ historico(r.var) }}</td><td>{{ r.pos }}</td><td>{{ num(r.nota) }}</td><td>{{ r.posicoes|length }}/{{ h.ativos|length }}</td><td>{{ r.recorrencia }}/{{ h.ativos|length }}</td></tr>{% endfor %}</tbody>
 </table></div>
-<p class="descricao">Votos contam listas com posição válida. A coluna seguinte conta apenas aparições no Top {{ top }}. As demais mostram posições individuais. Traço indica ausência e vale zero na média. VIF não vota. {{ 'Há menos candidatos que o Top solicitado.' if h.linhas|length < top }}</p>
+<p class="descricao">Votos contam listas com posição válida. A última coluna conta as aparições no Top {{ top }}. {{ 'Há menos candidatos que o Top solicitado.' if h.linhas|length < top }}</p>
+<details><summary>Posições por método e alerta de redundância</summary>
+<p>Traço indica ausência e vale zero na média. O VIF mede redundância e não vota.</p>
+<div class="tabela-container"><table><thead><tr><th>Histórico</th>
+{% for m in h.ativos %}<th>{{ tecnicas[m][0] }}</th>{% endfor %}<th>VIF · alerta</th></tr></thead>
+<tbody>{% for r in h.linhas[:top] %}<tr><td>{{ historico(r.var) }}</td>
+{% for m in h.ativos %}<td>{{ r.posicoes.get(m,'—') }}</td>{% endfor %}
+<td>{{ num(vif[r.var].valor) }} · {{ vif[r.var].status }}</td></tr>{% endfor %}</tbody></table></div>
+</details>
 {% elif not aviso %}<p>São necessários dois rankings com candidatos para calcular o consenso.</p>{% endif %}
 </section>
 {% include 'diagnostico_selecao.html' %}

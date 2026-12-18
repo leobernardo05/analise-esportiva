@@ -391,6 +391,8 @@ analise-esportiva/
 │       ├── outliers_knn.csv
 │       ├── outliers_dbscan.csv
 │       ├── outliers_lof.csv
+│       ├── selecao/         # 30 arquivos <Team_ID>.json.gz com rankings e avaliações
+│       ├── auditoria_lasso.json.gz
 │       ├── outros relatórios auxiliares
 │       └── clustering/      # Atribuições, perfis e métricas pré-calculados
 │
@@ -578,7 +580,7 @@ Os testes usam o cliente Flask e os CSVs existentes. A execução dos métodos d
 
 ### Projeto 3 — seleção de variáveis
 
-O painel usa os arquivos prontos para 30 equipes e 18 alvos. Para regenerá-los no ambiente de análise, execute na raiz:
+O painel abre um arquivo por equipe em `data/processed/selecao/<Team_ID>.json.gz`. Cada arquivo reúne 18 alvos com resultados completos e avaliações. O ranking híbrido é calculado na consulta, a partir das posições armazenadas. Para regenerá-los no ambiente de análise, execute na raiz:
 
 ~~~powershell
 python -m selecao_variaveis.processar --todos --processos 4
@@ -586,7 +588,7 @@ python -m selecao_variaveis.avaliar
 python -m selecao_variaveis.auditar_lasso
 ~~~
 
-A execução reaproveita combinações atuais. Consulte [metodologia e reprodução](docs/projeto3-metodologia.md) e [resultados de Atlanta](docs/projeto3-resultados.md).
+O primeiro comando já produz resultados e avaliações em conjunto e reutiliza combinações válidas. O segundo permite recalcular somente as avaliações. O terceiro reproduz a auditoria histórica dos sete alvos iniciais. Consulte [metodologia e reprodução](docs/projeto3-metodologia.md) e [resultados de Atlanta](docs/projeto3-resultados.md).
 
 ### 8.6. Reprocessar dados
 

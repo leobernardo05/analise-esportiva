@@ -2,7 +2,7 @@
 <span class="secao-etiqueta">03 / LIMITAÇÕES E REDUNDÂNCIA</span>
 <h2>Diagnóstico dos preditores</h2>
 {% set maximo = vif.values()|selectattr('pos')|map(attribute='valor')|max %}
-<p>VIF máximo original <strong>{{ num(maximo) }}</strong>. Após a redução exclusiva da regressão condicional, o máximo foi {{ num(dados.vif_final.values()|max) }}. Valores acima de 10 podem tornar coeficientes instáveis.</p>
+<p>VIF máximo original <strong>{{ num(maximo) }}</strong>. Após a redução exclusiva da regressão condicional, o máximo foi {{ num(dados.vif_final.values()|max) }}. {% if maximo > 10 %}Há multicolinearidade elevada. Históricos muito parecidos podem tornar os coeficientes instáveis.{% elif maximo > 5 %}Há sinais de redundância que exigem atenção.{% else %}Nenhum fator ultrapassou o limite de atenção de 5.{% endif %}</p>
 <details><summary>Multicolinearidade e variáveis removidas</summary>
 {% for grupo, itens in [('Preparação inicial',dados.excluidas),('Somente regressão condicional',dados.removidas)] %}
 <h3>{{ grupo }}</h3>{% for nome, motivo in itens.items() %}<p><b>{{ nome }}</b> — {{ motivo }}</p>{% else %}<p>Sem exclusões.</p>{% endfor %}
@@ -19,44 +19,51 @@ Foram preservados porque uma partida atípica não implica erro. Pearson e a reg
 Até três valores distintos · {{ avaliacao.poucas|join(', ') or 'nenhum' }}. Empates podem limitar a distinção entre posições. Constantes são excluídas.</p>
 </details>
 {% endif %}
-<h3>Evidência estatística</h3>
+<details><summary>Evidência estatística e coeficientes do LASSO</summary>
 {% for m in ['Individual','Condicional'] %}
 {% set validas=metodos[m].linhas|selectattr('pos')|list %}
 <p><b>{{ tecnicas[m][0] }}</b> · {% if validas %}{{ validas|selectattr('q','le',0.05)|list|length }} de {{ validas|length }} com p ajustado ≤ 0,05. Sem evidência suficiente para {{ validas|selectattr('q','gt',0.05)|map(attribute='var')|join(', ') or 'nenhuma variável' }}.{% else %}{{ metodos[m].linhas[0].motivo }}{% endif %}</p>
 {% endfor %}
 {% set lasso=metodos.LASSO.linhas %}
 <p><b>LASSO</b> · {{ lasso|selectattr('pos')|list|length }} coeficientes ativos. {{ lasso|selectattr('status','equalto','eliminada')|list|length }} eliminados pela regularização. {% if not lasso[0].pos and lasso[0].status=='eliminada' %}O modelo manteve apenas o intercepto.{% endif %}</p>
-<h3>Estabilidade temporal do Top 3</h3>
+</details>
+<details><summary>Estabilidade temporal do Top 3</summary>
 <p>Nos treinos de {{ metodos.Pearson.estabilidade.treinos|join(', ') }} jogos, comparamos os três primeiros de cada lista por Jaccard, |A ∩ B| / |A ∪ B|. A média abaixo de 0,50 indica instabilidade pelo critério adotado. São necessárias duas listas não vazias.</p>
 <div class="tabela-container"><table><thead><tr><th>Método</th><th>Jaccard</th><th>Leitura</th><th>Treinos sem ranking</th></tr></thead><tbody>
 {% for m, bloco in metodos.items() %}{% set e=bloco.estabilidade %}
 <tr><td>{{ tecnicas[m][0] }}</td><td>{{ num(e.jaccard) }}</td><td>{{ e.status }}</td><td>{{ e.sem_ranking|join(', ') or '—' }}</td></tr>
 {% endfor %}</tbody></table></div>
+</details>
 </section>
 {% if avaliacao %}
 {% set a=avaliacao %}
 <section class="secao" id="avaliacao">
 <span class="secao-etiqueta">AVALIAÇÃO COMPLEMENTAR · {{ time }} · {{ alvo }}</span>
 <h2>O modelo superou a média recente?</h2>
-<p>Comparamos {{ a.n }} partidas de {{ a.inicio }} a {{ a.fim }}. A regressão linear com intercepto usa {{ a.nomes|join(', ') }}, os três primeiros do híbrido padrão no treino. Os filtros de método e Top desta página não alteram o teste.</p>
-<p class="descricao">Listas ativas no teste · {{ a.ativos|join(', ') }}. A referência é a média dos cinco jogos anteriores. Os coeficientes permanecem fixos e os históricos avançam após cada partida concluída.</p>
+<p class="nota-p3">{% for chave in ['mae','rmse'] %}{% set delta=a.modelo[chave]-a.referencia[chave] %}{{ chave|upper }} · {% if delta==0 %}empate{% else %}a regressão {{ variacao(delta) }} o erro em {{ num(delta|abs) }}{% endif %}. {% endfor %}</p>
 <div class="tabela-container"><table><thead><tr><th>Modelo</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead>
 <tbody>{% for nome, m in [('Regressão',a.modelo),('Média móvel',a.referencia)] %}<tr><td>{{ nome }}</td><td>{{ num(m.mae) }}</td><td>{{ num(m.rmse) }}</td><td>{{ num(m.r2) }}</td></tr>{% endfor %}</tbody></table></div>
 <p>MAE e RMSE em {{ unidade_alvo }}. {% if alvo.endswith('_PCT') %}Um erro de 0,0100 equivale a 1 ponto percentual.{% endif %} Menor é melhor. O MAE mede o erro absoluto médio. O RMSE dá mais peso a erros grandes.</p>
-<p class="nota-p3">{% for chave in ['mae','rmse'] %}{% set delta=a.modelo[chave]-a.referencia[chave] %}{{ chave|upper }} · {% if delta==0 %}empate{% else %}a regressão {{ 'reduziu' if delta < 0 else 'aumentou' }} o erro em {{ num(delta|abs) }}{% endif %}. {% endfor %}</p>
-<p class="descricao">R² compara com a média observada no próprio bloco final, não com a média móvel. Valor negativo indica erro quadrático maior que o dessa média retrospectiva. Traço indica alvo constante. Uma única divisão pequena não comprova generalização.</p>
+<p>O R² da regressão foi {{ num(a.modelo.r2) }}. {% if a.modelo.r2 is none %}O alvo constante impede a comparação.{% elif a.modelo.r2 < 0 %}O erro quadrático superou o de usar a média observada no próprio teste.{% else %}A referência do R² é a média observada no próprio teste.{% endif %} Essa média retrospectiva difere da média móvel. Com {{ a.n }} jogos, o resultado não comprova generalização.</p>
+<details><summary>Preditores, período e referência do teste</summary>
+<p>Comparamos {{ a.n }} partidas de {{ a.inicio }} a {{ a.fim }}. A regressão linear com intercepto usa {{ a.nomes|join(', ') }}, os três primeiros do híbrido padrão no treino. Os filtros de método e Top desta página não alteram o teste.</p>
+<p class="descricao">Listas ativas no teste · {{ a.ativos|join(', ') }}. A referência é a média dos cinco jogos anteriores. Os coeficientes permanecem fixos e os históricos avançam após cada partida concluída.</p>
+</details>
 </section>
 {% else %}<p class="nota-p3" id="avaliacao">Avaliação complementar indisponível para este arquivo.</p>{% endif %}
 <section class="secao" id="metodologia">
 <span class="secao-etiqueta">04 / MÉTODO E REPRODUÇÃO</span>
 <h2>Como interpretar a seleção</h2>
+<details><summary>Separação temporal, sobreajuste e limitações</summary>
 <p>Ordenamos as partidas por data e deslocamos cada série um jogo antes de calcular a média móvel. Descartamos os primeiros {{ dados.janela }} jogos. Os 80% iniciais dos exemplos, arredondados para baixo, formam o treino. As medianas e a padronização são ajustadas dentro do treino de cada divisão. Os 20% finais servem exclusivamente à avaliação complementar, sem orientar a escolha de variáveis ou penalizações. Valores ausentes nos históricos são preenchidos com medianas do treino.</p>
 <p>Com poucos jogos e muitos preditores, há risco de sobreajuste (overfitting). A penalização L1 pode reduzir esse risco e também zerar todos os coeficientes. Um coeficiente zero pode refletir redundância ou sinal fraco nesta amostra. Não prova que a variável seja irrelevante. A seleção preserva os históricos originais, enquanto a redução por PCA criaria componentes.</p>
 <p>Spearman considera a ordem e pode captar uma relação crescente que se estabiliza. A informação mútua também pode detectar dependência quando a direção se inverte. A floresta permite interações por divisões sucessivas. O VIF mede quanto a redundância infla a variância estimada de cada coeficiente.</p>
-<h3>Pontuação híbrida</h3>
+</details>
+<details><summary>Pontuação híbrida e ajuste de significância</summary>
 <p>Para uma lista com N posições, a contribuição é (N + 1 − r) / N. Empates exatos na métrica de ordenação usam a média das posições ocupadas. Nas significâncias, p bruto desempata p ajustado. A tabela conserva a posição individual original. Ausências valem zero. Calculamos a média das contribuições dos métodos com candidatos, sem VIF. Em empate de nota, prevalecem maior cobertura e depois o código em ordem alfabética.</p>
 <p>O Top limita a exibição. Métodos correlacionados podem repetir evidências, especialmente Pearson e significância individual. Com {{ dados.treino }} observações e janelas sobrepostas, a incerteza é alta. A seleção prévia pode enviesar os testes condicionais. Associação, consenso e p pequeno não comprovam causalidade ou previsão fora do treino.</p>
 <p>Benjamini–Hochberg ajusta cada família separadamente. Para m testes ordenados, qᵢ = min(1, minⱼ≥ᵢ(m · pⱼ / j)). Essa correção não elimina dependência temporal.</p>
+</details>
 {% for m, bloco in metodos.items() %}
 <details><summary>{{ tecnicas[m][0] }}</summary><p>{{ tecnicas[m][2] }} {{ bloco.criterio }}.</p>
 {% for k,v in bloco.parametros.items() %}<p><b>{{ k }}</b> · {% if v is sequence and v is not string %}{{ v|join(', ') or 'nenhum' }}{% else %}{{ v }}{% endif %}</p>{% endfor %}

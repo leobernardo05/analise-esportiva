@@ -1,5 +1,6 @@
-import gzip
-import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 from dataclasses import replace
 
@@ -10,19 +11,20 @@ from sklearn.preprocessing import StandardScaler
 
 from app import app
 from compartilhado.caminhos import ORIGINAL
-from projeto3_web import catalogo, avaliacao
+from projeto3_web import catalogo, ler
 from selecao_variaveis.auditar_lasso import alpha_max, comparar
 from selecao_variaveis.avaliar import avaliar, metricas, verificar_estabilidade
 from selecao_variaveis.dados import ESTATISTICAS, preparar_dados
-from selecao_variaveis.processar import PASTA
+from selecao_variaveis.arquivos import PASTA, carregar, gravar, resumo
+from selecao_variaveis.processar import atualizar, valido
 
 
 class RevisaoTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.a = preparar_dados(pd.read_csv(ORIGINAL), "Atlanta Hawks", "PTS")
-        with gzip.open(PASTA / "1610612737-PTS.json.gz") as f:
-            cls.m = json.load(f)["metodos"]
+        cls.arquivo = PASTA / "1610612737.json.gz"
+        cls.m = carregar(cls.arquivo, "Atlanta Hawks")["PTS"]["resultado"]["metodos"]
 
     def test_pearson_cleveland(self):
         from selecao_variaveis.metodos.base_ml import janela
@@ -70,15 +72,61 @@ class RevisaoTest(unittest.TestCase):
 
     def test_cobertura(self):
         arquivos = catalogo()
-        for codigo in app.config["NBA_EQUIPES"].values():
-            self.assertEqual(set(arquivos[codigo]), set(ESTATISTICAS))
-            for alvo, arq in arquivos[codigo].items():
-                with gzip.open(arq) as f:
-                    dados = json.load(f)
+        for equipe, codigo in app.config["NBA_EQUIPES"].items():
+            itens = carregar(arquivos[codigo], equipe)
+            self.assertEqual(set(itens), set(ESTATISTICAS))
+            for alvo, item in itens.items():
+                dados, teste = ler(item, equipe, alvo)
                 verificar_estabilidade(dados["metodos"])
-                teste = avaliacao(codigo, alvo, arq)
                 self.assertEqual(teste["n"], dados["avaliacao"])
                 self.assertGreater(teste["inicio"], dados["fim_treino"])
+
+    def test_integridade_logica(self):
+        self.assertEqual(resumo({"a": 1, "b": 2}), resumo({"b": 2, "a": 1}))
+        equipe = "Atlanta Hawks"
+        for bloco, campo in (("resultado", "treino"), ("avaliacao", "n")):
+            item = carregar(self.arquivo, equipe)["PTS"]
+            item[bloco][campo] += 1
+            with self.assertRaises(ValueError):
+                ler(item, equipe, "PTS")
+
+    def test_reuso_e_gravacao_atomica(self):
+        equipe = "Atlanta Hawks"
+        chave = carregar(self.arquivo, equipe)["PTS"]["resultado"]["assinatura"]
+        with TemporaryDirectory() as pasta:
+            destino = Path(pasta) / self.arquivo.name
+            original = self.arquivo.read_bytes()
+            destino.write_bytes(original)
+            itens = carregar(destino, equipe)
+            with patch("selecao_variaveis.processar.calcular") as calcular:
+                self.assertEqual(atualizar(destino, equipe, ESTATISTICAS, chave, {}), 0)
+                calcular.assert_not_called()
+            with patch.object(Path, "replace", side_effect=OSError):
+                with self.assertRaises(OSError):
+                    gravar(destino, equipe, itens)
+            self.assertEqual(destino.read_bytes(), original)
+            self.assertEqual(list(Path(pasta).iterdir()), [destino])
+            self.assertFalse(valido(itens["PTS"], equipe, "REB", chave))
+
+    def test_recalcular_somente_alvo_danificado(self):
+        import gzip
+        import json
+
+        equipe = "Atlanta Hawks"
+        with TemporaryDirectory() as pasta:
+            destino = Path(pasta) / self.arquivo.name
+            dados = json.loads(gzip.decompress(self.arquivo.read_bytes()))
+            original = carregar(self.arquivo, equipe)
+            resultado = original["PTS"]["resultado"]
+            dados["alvos"]["PTS"]["avaliacao"]["modelo"]["mae"] += 1
+            destino.write_bytes(gzip.compress(json.dumps(dados).encode()))
+            with patch("selecao_variaveis.processar.calcular", return_value=resultado) as calc:
+                chave = resultado["assinatura"]
+                self.assertEqual(atualizar(destino, equipe, ESTATISTICAS, chave, {}), 1)
+                calc.assert_called_once_with(equipe, "PTS", chave, {})
+            itens = carregar(destino, equipe)
+            self.assertEqual(itens["REB"], original["REB"])
+            self.assertAlmostEqual(itens["PTS"]["avaliacao"]["modelo"]["mae"], 12.5227258931)
 
     def test_interface(self):
         r = app.test_client().get("/selecao-variaveis?alvo=FT_PCT&metodo=Condicional")

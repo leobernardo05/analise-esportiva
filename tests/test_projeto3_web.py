@@ -1,4 +1,4 @@
-﻿import gzip
+import gzip
 import json
 from pathlib import Path
 import re
@@ -12,6 +12,7 @@ from app import app
 from compartilhado.caminhos import RAIZ
 from projeto3_web import catalogo, ler, TECNICAS
 from selecao_variaveis.hibrido import combinar, normalizar, VIF
+from selecao_variaveis.arquivos import carregar
 from selecao_variaveis.processar import PRINCIPAIS, valido
 
 
@@ -52,9 +53,10 @@ class ProjetoWebTest(unittest.TestCase):
         arquivos = catalogo()
         self.assertEqual(len(arquivos), 30)
         for time, codigo in app.config["NBA_EQUIPES"].items():
-            self.assertTrue(set(PRINCIPAIS).issubset(arquivos[codigo]))
-            for alvo, arquivo in arquivos[codigo].items():
-                d = ler(arquivo, time, alvo)
+            itens = carregar(arquivos[codigo], time)
+            self.assertTrue(set(PRINCIPAIS).issubset(itens))
+            for alvo, arquivo in itens.items():
+                d, _ = ler(arquivo, time, alvo)
                 self.assertTrue(valido(arquivo, time, alvo, d["assinatura"]))
                 self.assertFalse(valido(arquivo, time, alvo, "assinatura antiga"))
                 self.assertEqual(d["treino"] + d["avaliacao"] + d["janela"], d["jogos"])
@@ -66,7 +68,7 @@ class ProjetoWebTest(unittest.TestCase):
     def test_sem_dados(self):
         with TemporaryDirectory() as pasta, patch("projeto3_web.PASTA", Path(pasta)):
             self.assertIn("indisponíveis", self.get().text)
-            arquivo = Path(pasta) / "1610612737-PTS.json.gz"
+            arquivo = Path(pasta) / "1610612737.json.gz"
             for conteudo in (b"corrompido", gzip.compress(json.dumps({}).encode())):
                 arquivo.write_bytes(conteudo)
                 self.assertIn("incompleto", self.get().text)
@@ -96,6 +98,22 @@ class ProjetoWebTest(unittest.TestCase):
             self.assertEqual(self.get(**{k: "../invalido"}).status_code, 400)
         self.assertIn("Escolha ao menos dois", self.get(comparar=["Pearson", VIF]).text)
         self.assertIn("dois rankings", self.get(comparar=["Pearson", "LASSO"]).text)
+
+    def test_sintese_dinamica(self):
+        for time, alvo, metodo, esperado in (
+            ("Atlanta Hawks", "PTS", "Pearson", "reduziu a raiz do erro"),
+            ("Boston Celtics", "REB", "Random Forest", "superou a média móvel"),
+            ("Chicago Bulls", "AST", "Condicional", "teve erros maiores"),
+            ("Atlanta Hawks", "OREB", "Condicional", "AST atinge o nível"),
+            ("Atlanta Hawks", "PTS", "LASSO", "faltaram listas válidas"),
+            ("Atlanta Hawks", "BLK", "LASSO", "maior coeficiente ativo"),
+        ):
+            with self.subTest(time=time, alvo=alvo, metodo=metodo):
+                html = self.get(time=time, alvo=alvo, metodo=metodo).text
+                self.assertIn(esperado, html)
+                self.assertLess(html.index('class="sintese"'), html.index('id="individual"'))
+                self.assertIn("Todos os preditores e justificativas", html)
+                self.assertIn("Posições por método", html)
 
     def test_servidor_leve(self):
         subprocess.run([sys.executable, "-c", (
